@@ -11,6 +11,7 @@ var _data_store: InitialDataStore
 var _login_repository: LoginRepository = null
 var _logout_session_store = null
 var _persistence: SessionPersistence = null
+var _cache_player_data_usecase: CachePlayerDataUseCase = null
 var _profile: HomePlayerProfile = null
 var _game_mode: int = HomeGameMode.Mode.NONE
 
@@ -21,7 +22,8 @@ func _init(
 	data_store: InitialDataStore = null,
 	login_repository: LoginRepository = null,
 	session_store = null,
-	persistence: SessionPersistence = null
+	persistence: SessionPersistence = null,
+	cache_player_data_usecase: CachePlayerDataUseCase = null
 ) -> void:
 	_get_current_user_usecase = get_current_user_usecase
 	_navigation = navigation
@@ -29,6 +31,7 @@ func _init(
 	_login_repository = login_repository
 	_logout_session_store = session_store
 	_persistence = persistence
+	_cache_player_data_usecase = cache_player_data_usecase
 
 
 func load_initial() -> void:
@@ -54,6 +57,14 @@ func _apply_user(user: User) -> void:
 	_profile = HomePlayerProfile.from_user(user)
 	user_loaded.emit(user)
 	profile_changed.emit(_profile)
+	# Cache local pós-carregamento: falhas nunca interrompem o fluxo online.
+	_cache_player_data(user)
+
+
+func _cache_player_data(user: User) -> void:
+	if _cache_player_data_usecase == null:
+		return
+	_cache_player_data_usecase.execute(user)
 
 
 func profile() -> HomePlayerProfile:
