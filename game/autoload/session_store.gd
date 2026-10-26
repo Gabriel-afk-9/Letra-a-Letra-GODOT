@@ -9,6 +9,12 @@ var _access_token: String = ""
 var _refresh_token: String = ""
 var _current_game_id: String = ""
 
+# Estado da sessão ONLINE/OFFLINE. Determinado na entrada (auth
+# bem-sucedida = ONLINE) e promovido apenas por uma sincronização
+# bem-sucedida na Home. Uma falha nunca rebaixa ONLINE → OFFLINE;
+# a única baixa legítima é o fim da sessão (end_session).
+var _online: bool = false
+
 
 func start_session(user: User, access_token: String, refresh_token: String = "") -> void:
 	_current_user = user
@@ -78,6 +84,17 @@ func _clear_session() -> void:
 	_access_token = ""
 	_refresh_token = ""
 	_current_game_id = ""
+	# Sem sessão não há como sustentar ONLINE; end_session é o único
+	# caminho de baixa (logout/expiração), nunca uma falha de rede.
+	_online = false
 
 func has_session() -> bool:
 	return has_user() and has_token()
+
+
+func is_online() -> bool:
+	return _online
+
+
+func set_online(online: bool) -> void:
+	_online = online

@@ -11,8 +11,9 @@ func go_to(scene: String) -> void:
 	_change_scene(scene)
 
 func go_to_shell() -> void:
-	# Acesso direto à Shell, sem passar pela Loading. Uso exclusivo
-	# da LoadingViewModel após concluir o pré-carregamento.
+	# Acesso direto à Shell, sem passar pela Loading. Usado pela
+	# LoadingViewModel após concluir o pré-carregamento e pela
+	# entrada OFFLINE (sem token, a Loading não teria o que carregar).
 	_change_scene(AppRoutes.SHELL)
 
 func quit_game() -> void:

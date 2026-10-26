@@ -10,9 +10,11 @@ var last_users_page: int = -1
 var last_search_term: String = ""
 var last_search_page: int = -1
 var last_profile_token: String = ""
+var fetch_current_user_calls: int = 0
 
 
 func fetch_current_user(access_token: String) -> User:
+	fetch_current_user_calls += 1
 	return scripted_user
 
 

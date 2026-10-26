@@ -44,6 +44,19 @@ static func from_user(user: User) -> PlayerData:
 	return data
 
 
+# Reconstrói o User para telas a partir do snapshot local (entrada
+# OFFLINE). O e-mail é omitido de propósito: o cache nunca armazena
+# credenciais/dados pessoais além do necessário.
+func to_user() -> User:
+	if not is_valid():
+		return null
+	return User.new(
+		player_id, "", nickname, level, experience, coins, gems,
+		total_wins, win_streak, total_matches, ranking_points,
+		has_banner, equipped_avatar, equipped_frame, equipped_banner
+	)
+
+
 func is_valid() -> bool:
 	if player_id.strip_edges().is_empty():
 		return false

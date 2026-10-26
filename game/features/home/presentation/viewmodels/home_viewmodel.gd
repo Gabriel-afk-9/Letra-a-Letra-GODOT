@@ -35,10 +35,33 @@ func _init(
 
 
 func load_initial() -> void:
-	if _data_store != null and _data_store.has_user():
-		_apply_user(_data_store.get_user())
+	# Executada em toda entrada na Home (_ready e enter). A chamada
+	# duplicada logo na primeira entrada é evitada por is_loading().
+	if is_loading():
 		return
-	load_user()
+	_clear_error()
+
+	# Seed imediato com o que já está em memória (comportamento atual
+	# da tela preservado: exibição instantânea sem esperar a rede).
+	if _data_store != null and _data_store.has_user():
+		_apply_cached_user(_data_store.get_user())
+
+	# Sincronização com a API em toda entrada, usando a sessão
+	# existente. Sucesso = único gatilho de promoção para ONLINE
+	# (feito dentro do usecase) e de persistência do playerdata.
+	_set_loading(true)
+	var user: User = await _get_current_user_usecase.execute()
+	_set_loading(false)
+
+	if user != null:
+		_apply_user(user)
+		return
+
+	# Falha da sincronização: preserva o estado atual (nunca
+	# ONLINE → OFFLINE), mantém o que está na tela e não toca no
+	# arquivo local.
+	if _profile == null:
+		_set_error("Usuário não encontrado.")
 
 
 func load_user() -> void:
@@ -53,12 +76,19 @@ func load_user() -> void:
 	_apply_user(user)
 
 
+# Sucesso da sincronização: atualiza o estado e persiste o playerdata.
 func _apply_user(user: User) -> void:
+	_apply_cached_user(user)
+	# Cache local pós-carregamento: falhas nunca interrompem o fluxo online.
+	_cache_player_data(user)
+
+
+# Exibição sem tocar no arquivo local (seed de memória/fallback em
+# falha de sincronização): o cache só é gravado a partir da API.
+func _apply_cached_user(user: User) -> void:
 	_profile = HomePlayerProfile.from_user(user)
 	user_loaded.emit(user)
 	profile_changed.emit(_profile)
-	# Cache local pós-carregamento: falhas nunca interrompem o fluxo online.
-	_cache_player_data(user)
 
 
 func _cache_player_data(user: User) -> void:

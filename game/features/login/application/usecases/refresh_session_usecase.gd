@@ -42,6 +42,9 @@ func execute(refresh_token: String = "") -> LoginResult:
 		return LoginResult.new(false, null, "", "Unable to load user profile.")
 
 	_session_store.start_session(user, result.access_token, result.refresh_token)
+	if _session_store.has_method("set_online"):
+		# Refresh bem-sucedido → sessão ONLINE (entrada).
+		_session_store.set_online(true)
 	if _persistence != null:
 		_persistence.save(_session_store)
 

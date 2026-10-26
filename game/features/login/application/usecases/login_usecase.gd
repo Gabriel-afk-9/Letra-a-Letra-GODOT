@@ -30,6 +30,9 @@ func execute(email: String, password: String) -> LoginResult:
 		return LoginResult.new(false, null, "", "Unable to load user profile.")
 
 	_session_store.start_session(user, result.access_token, result.refresh_token)
+	if _session_store.has_method("set_online"):
+		# Autenticação online bem-sucedida → sessão ONLINE (entrada).
+		_session_store.set_online(true)
 	if _persistence != null:
 		_persistence.save(_session_store)
 

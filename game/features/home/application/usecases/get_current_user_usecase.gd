@@ -12,4 +12,9 @@ func execute() -> User:
 	var token: String = _session_store.get_token()
 	if token.is_empty():
 		return null
-	return await _user_repository.fetch_current_user(token)
+	var user: User = await _user_repository.fetch_current_user(token)
+	if user != null and _session_store.has_method("set_online"):
+		# Sincronização bem-sucedida (uso exclusivo da Home): única via
+		# de promoção OFFLINE → ONLINE. Falha nenhuma rebaixa o estado.
+		_session_store.set_online(true)
+	return user

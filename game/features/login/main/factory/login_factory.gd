@@ -13,4 +13,14 @@ static func create() -> LoginViewModel:
 		services.session_persistence()
 	)
 
-	return LoginViewModel.new(usecase, services.navigation_service())
+	var enter_offline_usecase := EnterOfflineSessionUseCase.new(
+		LocalPlayerDataRepository.new(),
+		SessionStore,
+		services.initial_data_store()
+	)
+
+	return LoginViewModel.new(
+		usecase,
+		services.navigation_service(),
+		enter_offline_usecase
+	)
