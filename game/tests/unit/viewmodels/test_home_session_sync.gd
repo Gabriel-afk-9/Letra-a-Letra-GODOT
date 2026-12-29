@@ -19,6 +19,34 @@ class SuspendingUserRepository:
 		return scripted_user
 
 
+class FailingAfterRefreshUserRepository:
+	extends FakeUserRepository
+
+	func fetch_current_user(access_token: String) -> User:
+		fetch_current_user_calls += 1
+		# A falha simulada é de busca, não de autenticação: a segunda
+		# chamada (pós-refresh) devolve null, como se a API estivesse
+		# indisponível depois de renovada a sessão.
+		if not str(access_token).is_empty() and access_token == SessionStore.get_token():
+			return null
+		return scripted_user
+
+
+# Inner class local (padrão dos demais testes): o refresh reutilizado
+# pela Home é falso e apenas registra as chamadas.
+class FakeLoginRepository:
+	extends LoginRepository
+	var refresh_result: LoginResult = LoginResult.new(false, null, "", "Sem sessão.")
+	var refresh_calls: Array = []
+
+	func refresh(refresh_token: String) -> LoginResult:
+		refresh_calls.append(refresh_token)
+		return refresh_result
+
+	func logout() -> bool:
+		return true
+
+
 var _storage: PlayerDataStorage
 var _store: InitialDataStore
 var _users: FakeUserRepository
@@ -46,15 +74,30 @@ func _api_user(nickname: String = "Nick", level: int = 10) -> User:
 
 
 func _make_vm(user_repository: UserRepository) -> HomeViewModel:
+	return _make_vm_with_refresh(user_repository, null)
+
+
+func _make_vm_with_refresh(
+	user_repository: UserRepository,
+	refresh_repository: LoginRepository
+) -> HomeViewModel:
 	var usecase := GetCurrentUserUseCase.new(user_repository, SessionStore)
+	var refresh_usecase: RefreshSessionUseCase = null
+	if refresh_repository != null:
+		refresh_usecase = RefreshSessionUseCase.new(
+			refresh_repository,
+			user_repository,
+			SessionStore
+		)
 	return HomeViewModel.new(
 		usecase,
 		NavigationService.new(),
 		_store,
 		null,
+		SessionStore,
 		null,
-		null,
-		CachePlayerDataUseCase.new(LocalPlayerDataRepository.new(_storage))
+		CachePlayerDataUseCase.new(LocalPlayerDataRepository.new(_storage)),
+		refresh_usecase
 	)
 
 
@@ -179,3 +222,200 @@ func test_sync_without_token_fails_without_http() -> void:
 	assert_eq(_users.fetch_current_user_calls, 0, "sem token não há requisição")
 	assert_true(SessionStore.is_online() == false)
 	assert_true(_vm.has_error(), "sem dado algum, mantém o erro atual da tela")
+
+
+func test_offline_without_access_token_refreshes_before_fetch() -> void:
+	# Regra de ouro: OFFLINE → Home → refresh → novo access token →
+	# API → playerData → persistência → ONLINE. Sem access token mas
+	# com refresh armazenado, a sincronização renova a sessão antes de
+	# buscar os dados.
+	var refresh_repo := FakeLoginRepository.new()
+	refresh_repo.refresh_result = LoginResult.new(
+		true, null, "fresh-access", "ok", "fresh-refresh"
+	)
+	_vm = _make_vm_with_refresh(_users, refresh_repo)
+	_write_file("Antigo", 1)
+	_seed_store("Antigo", 1)
+	# OFFLINE, com refresh, mas sem access token válido em memória.
+	SessionStore.start_session(_api_user(), "", "stored-refresh")
+	SessionStore.set_online(false)
+
+	await _vm.load_initial()
+
+	assert_eq(refresh_repo.refresh_calls, ["stored-refresh"], "refresh tentado primeiro")
+	assert_true(_users.fetch_current_user_calls >= 1, "busca após o refresh")
+	assert_eq(SessionStore.get_token(), "fresh-access", "novo access token aplicado")
+	assert_true(SessionStore.is_online(), "OFFLINE + refresh + busca OK = ONLINE")
+	var cached := _storage.load_data()
+	assert_eq(cached.nickname, "Novo", "playerData da API persistido localmente")
+
+
+func test_offline_without_access_token_and_refresh_failure_stays_offline() -> void:
+	var refresh_repo := FakeLoginRepository.new()
+	refresh_repo.refresh_result = LoginResult.new(
+		false, null, "", "Sem rede do servidor.", "", true
+	)
+	_vm = _make_vm_with_refresh(_users, refresh_repo)
+	_write_file("Antigo", 1)
+	_seed_store("Antigo", 1)
+	SessionStore.start_session(_api_user(), "", "stored-refresh")
+	SessionStore.set_online(false)
+
+	await _vm.load_initial()
+
+	assert_false(SessionStore.is_online(), "refresh falho mantém OFFLINE")
+	assert_eq(_vm.profile().nickname, "Antigo", "fallback para playerData local")
+	var cached := _storage.load_data()
+	assert_eq(cached.nickname, "Antigo", "arquivo local intacto")
+
+
+func test_offline_refresh_success_but_fetch_failure_stays_offline() -> void:
+	# OFFLINE + refresh OK, mas a busca do playerData falha: permanece
+	# OFFLINE (a promoção exige refresh E busca bem-sucedidos). O fake
+	# retorna o access token novo só uma vez — na segunda chamada ele já
+	# foi aplicado, então simular falha exige um fake específico.
+	var refresh_repo := FakeLoginRepository.new()
+	refresh_repo.refresh_result = LoginResult.new(
+		true, null, "fresh-access", "ok", "fresh-refresh"
+	)
+	var failing_users := FailingAfterRefreshUserRepository.new()
+	failing_users.scripted_user = _api_user("Novo", 20)
+	_vm = _make_vm_with_refresh(failing_users, refresh_repo)
+	_write_file("Antigo", 1)
+	_seed_store("Antigo", 1)
+	SessionStore.start_session(_api_user(), "", "stored-refresh")
+	SessionStore.set_online(false)
+
+	await _vm.load_initial()
+
+	assert_true(refresh_repo.refresh_calls.size() >= 1, "refresh foi tentado")
+	assert_false(SessionStore.is_online(), "refresh sozinho não promove")
+	assert_eq(_vm.profile().nickname, "Antigo", "fallback local")
+	var cached := _storage.load_data()
+	assert_eq(cached.nickname, "Antigo", "arquivo local não é sobrescrito")
+
+
+func test_offline_refresh_rotation_applies_new_token() -> void:
+	var refresh_repo := FakeLoginRepository.new()
+	refresh_repo.refresh_result = LoginResult.new(
+		true, null, "fresh-access", "ok", "rotated-refresh"
+	)
+	_vm = _make_vm_with_refresh(_users, refresh_repo)
+	_seed_store("Antigo", 1)
+	SessionStore.start_session(_api_user(), "", "stored-refresh")
+	SessionStore.set_online(false)
+
+	await _vm.load_initial()
+
+	assert_eq(SessionStore.get_token(), "fresh-access", "access rotacionado")
+	assert_eq(SessionStore.get_refresh_token(), "rotated-refresh", "refresh rotacionado")
+	assert_true(SessionStore.is_online(), "rotação + busca OK = ONLINE")
+
+
+func test_offline_with_restored_access_token_still_refreshes_before_fetch() -> void:
+	# Cenário real do Problema 3: a sessão restaurada deixa um access
+	# token (possivelmente expirado) junto do refresh token. OFFLINE na
+	# Home deve renovar antes de buscar — presença de access token não
+	# significa token válido.
+	var refresh_repo := FakeLoginRepository.new()
+	refresh_repo.refresh_result = LoginResult.new(
+		true, null, "fresh-access", "ok", "fresh-refresh"
+	)
+	_vm = _make_vm_with_refresh(_users, refresh_repo)
+	_write_file("Antigo", 1)
+	_seed_store("Antigo", 1)
+	_start_offline_with_token()
+
+	await _vm.load_initial()
+
+	assert_eq(refresh_repo.refresh_calls, ["refresh"], "renova mesmo com access token presente")
+	assert_true(_users.fetch_current_user_calls >= 1, "busca após o refresh")
+	assert_eq(SessionStore.get_token(), "fresh-access", "access token renovado")
+	assert_true(SessionStore.is_online(), "OFFLINE + refresh + busca OK = ONLINE")
+	var cached := _storage.load_data()
+	assert_eq(cached.nickname, "Novo", "playerData da API persistido")
+
+
+func test_offline_with_restored_access_and_refresh_failure_stays_offline() -> void:
+	# Rede indisponível: refresh falha (connection_error preserva os
+	# tokens) e a busca também falha. A Home fica OFFLINE sobre o
+	# playerData local, com a sessão restaurada intacta para a próxima
+	# tentativa quando a rede voltar.
+	var refresh_repo := FakeLoginRepository.new()
+	refresh_repo.refresh_result = LoginResult.new(
+		false, null, "", "Sem resposta do servidor.", "", true
+	)
+	_vm = _make_vm_with_refresh(_users, refresh_repo)
+	_write_file("Antigo", 1)
+	_seed_store("Antigo", 1)
+	_start_offline_with_token()
+	_users.scripted_user = null
+
+	await _vm.load_initial()
+
+	assert_eq(refresh_repo.refresh_calls, ["refresh"], "tentou renovar primeiro")
+	assert_false(SessionStore.is_online(), "falha mantém OFFLINE")
+	assert_eq(SessionStore.get_token(), "access", "access token preservado na falha")
+	assert_eq(SessionStore.get_refresh_token(), "refresh", "refresh token preservado")
+	assert_eq(_vm.profile().nickname, "Antigo", "fallback local")
+	var cached := _storage.load_data()
+	assert_eq(cached.nickname, "Antigo", "arquivo local intacto")
+
+
+func test_online_entry_does_not_attempt_refresh() -> void:
+	# ONLINE na Home: apenas a busca é feita. Sem refresh extra não há
+	# latência adicional no caminho normal e a regra de ouro permanece
+	# intocada (a sincronização decide, nunca o refresh).
+	var refresh_repo := FakeLoginRepository.new()
+	_vm = _make_vm_with_refresh(_users, refresh_repo)
+	_start_online()
+	_seed_store("Antigo", 1)
+
+	await _vm.load_initial()
+
+	assert_true(refresh_repo.refresh_calls.is_empty(), "ONLINE não renova na Home")
+	assert_eq(_users.fetch_current_user_calls, 1, "apenas a busca é feita")
+	assert_true(SessionStore.is_online())
+
+
+func test_sync_failure_never_overwrites_valid_local_playerdata() -> void:
+	_write_file("Antigo", 1)
+	_users.scripted_user = null
+	_start_online()
+
+	await _vm.load_initial()
+
+	var cached := _storage.load_data()
+	assert_eq(cached.nickname, "Antigo", "arquivo válido preservado na falha")
+
+
+func test_offline_without_any_token_does_not_call_refresh() -> void:
+	# Sem refresh armazenado não há como autenticar: a Home não deve
+	# sequer tentar o refresh e permanece OFFLINE com o dado local.
+	var refresh_repo := FakeLoginRepository.new()
+	_vm = _make_vm_with_refresh(_users, refresh_repo)
+	_write_file("Antigo", 1)
+	_seed_store("Antigo", 1)
+	SessionStore.end_session()
+
+	await _vm.load_initial()
+
+	assert_true(refresh_repo.refresh_calls.is_empty(), "sem refresh token, sem chamada")
+	assert_false(SessionStore.is_online())
+
+
+func test_loading_always_closes_even_when_sync_fails() -> void:
+	_start_online()
+	_users.scripted_user = null
+
+	await _vm.load_initial()
+
+	assert_false(_vm.is_loading(), "loading encerra no caminho de falha")
+
+
+func test_loading_always_closes_on_success() -> void:
+	_start_online()
+
+	await _vm.load_initial()
+
+	assert_false(_vm.is_loading(), "loading encerra no caminho de sucesso")

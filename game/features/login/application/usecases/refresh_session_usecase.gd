@@ -31,9 +31,14 @@ func execute(refresh_token: String = "") -> LoginResult:
 	var result: LoginResult = await _login_repository.refresh(stored_refresh)
 
 	if not result.success:
-		_session_store.end_session()
-		if _persistence != null:
-			_persistence.clear()
+		# Uma falha de conexão (sem resposta/timeout/5xx) não invalida o
+		# refresh token. Limpar a sessão aqui destruiria um token válido e
+		# tornaria impossível recuperar o ONLINE quando a rede voltar.
+		# Apenas uma rejeição explícita do servidor descarta os tokens.
+		if not result.connection_error:
+			_session_store.end_session()
+			if _persistence != null:
+				_persistence.clear()
 		return result
 
 	var user := await _user_repository.fetch_current_user(result.access_token)
@@ -41,10 +46,10 @@ func execute(refresh_token: String = "") -> LoginResult:
 	if user == null:
 		return LoginResult.new(false, null, "", "Unable to load user profile.")
 
+	# start_session preserva o refresh token existente quando a resposta
+	# não trouxer rotação (valor vazio), então nunca sobrescreve um token
+	# válido com null/string vazia.
 	_session_store.start_session(user, result.access_token, result.refresh_token)
-	if _session_store.has_method("set_online"):
-		# Refresh bem-sucedido → sessão ONLINE (entrada).
-		_session_store.set_online(true)
 	if _persistence != null:
 		_persistence.save(_session_store)
 

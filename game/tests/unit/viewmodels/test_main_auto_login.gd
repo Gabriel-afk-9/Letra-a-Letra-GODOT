@@ -15,6 +15,7 @@ class FakeSessionStore:
 	var token := ""
 	var refresh := ""
 	var ended := 0
+	var online := false
 
 	func is_authenticated() -> bool:
 		return user != null and not token.is_empty()
@@ -27,6 +28,9 @@ class FakeSessionStore:
 
 	func has_refresh_token() -> bool:
 		return not refresh.is_empty()
+
+	func set_online(value: bool) -> void:
+		online = value
 
 	func get_user() -> User:
 		return user
@@ -78,6 +82,7 @@ func test_stored_refresh_token_logs_in_and_goes_to_loading() -> void:
 
 	assert_true(ok)
 	assert_eq(_session.token, "fresh-access")
+	assert_true(_session.online, "refresh da entrada com sucesso = ONLINE")
 	assert_eq(_navigation.last_route, AppRoutes.LOADING)
 	assert_eq(_navigation.go_count, 1)
 
@@ -98,3 +103,37 @@ func test_invalid_refresh_stays_on_main() -> void:
 	assert_false(ok)
 	assert_eq(_navigation.go_count, 0)
 	assert_eq(_session.ended, 1)
+
+
+func test_connection_failure_during_refresh_stays_on_main_without_promotion() -> void:
+	# Falha de rede durante o refresh: não promove ONLINE, não navega e
+	# encerra o loading (sem travar a tela).
+	_session.refresh = "stored-refresh"
+	_login.refresh_result = LoginResult.new(false, null, "", "Sem rede.", "", true)
+
+	var ok: bool = await _vm.try_auto_login()
+
+	assert_false(ok)
+	assert_false(_vm.is_loading(), "loading finalizado no caminho de falha")
+	assert_false(_session.online, "nenhuma promoção em falha de conexão")
+	assert_eq(_navigation.go_count, 0)
+	assert_eq(_session.ended, 0, "refresh token preservado para nova tentativa")
+
+
+func test_auto_login_always_closes_loading_on_success() -> void:
+	_session.refresh = "stored-refresh"
+
+	var ok: bool = await _vm.try_auto_login()
+
+	assert_true(ok)
+	assert_false(_vm.is_loading(), "loading finalizado no caminho de sucesso")
+
+
+func test_auto_login_closes_loading_on_invalid_refresh() -> void:
+	_session.refresh = "stored-refresh"
+	_login.refresh_result = LoginResult.new(false, null, "", "Refresh expirado.")
+
+	var ok: bool = await _vm.try_auto_login()
+
+	assert_false(ok)
+	assert_false(_vm.is_loading(), "loading finalizado em refresh rejeitado")

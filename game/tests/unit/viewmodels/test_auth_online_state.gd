@@ -55,7 +55,10 @@ func test_login_failure_stays_offline() -> void:
 	assert_false(SessionStore.is_online(), "falha de login não inicia ONLINE")
 
 
-func test_refresh_success_starts_online() -> void:
+func test_refresh_success_does_not_promote_online_by_itself() -> void:
+	# A promoção OFFLINE → ONLINE é responsabilidade da sincronização da
+	# Home (após buscar o playerData), nunca do usecase de refresh. Aqui
+	# apenas a sessão/tokens são atualizados.
 	SessionStore.start_session(User.new("u-1", "j@x.gg", "Nick"), "stale", "stored-refresh")
 	_login.refresh_result = LoginResult.new(true, null, "fresh-access", "ok", "fresh-refresh")
 	var usecase := RefreshSessionUseCase.new(_login, _users, SessionStore)
@@ -63,7 +66,8 @@ func test_refresh_success_starts_online() -> void:
 	var result: LoginResult = await usecase.execute()
 
 	assert_true(result.success)
-	assert_true(SessionStore.is_online(), "refresh bem-sucedido inicia ONLINE")
+	assert_eq(SessionStore.get_token(), "fresh-access", "access token renovado")
+	assert_false(SessionStore.is_online(), "refresh sozinho não promove ONLINE")
 
 
 func test_refresh_failure_ends_session_offline() -> void:

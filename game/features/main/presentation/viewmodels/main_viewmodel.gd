@@ -32,6 +32,11 @@ func try_auto_login() -> bool:
 	_set_loading(false)
 	if not result.success:
 		return false
+	# Autenticação da entrada bem-sucedida (refresh + perfil) = ONLINE.
+	# A recuperação OFFLINE → ONLINE enquanto já se está no jogo é
+	# promovida apenas pela sincronização da Home, nunca aqui.
+	if _session_store.has_method("set_online"):
+		_session_store.set_online(true)
 	_navigation.go_to(AppRoutes.LOADING)
 	return true
 

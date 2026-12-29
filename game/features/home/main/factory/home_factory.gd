@@ -13,6 +13,13 @@ static func create() -> HomeViewModel:
 		services.http_client()
 	)
 
+	var refresh_session_usecase := RefreshSessionUseCase.new(
+		login_repository,
+		services.user_repository(),
+		SessionStore,
+		services.session_persistence()
+	)
+
 	var cache_player_data_usecase := CachePlayerDataUseCase.new(
 		LocalPlayerDataRepository.new()
 	)
@@ -24,5 +31,6 @@ static func create() -> HomeViewModel:
 		login_repository,
 		SessionStore,
 		services.session_persistence(),
-		cache_player_data_usecase
+		cache_player_data_usecase,
+		refresh_session_usecase
 	)
