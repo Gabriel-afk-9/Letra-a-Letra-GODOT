@@ -32,9 +32,25 @@ func _init(usecase: MatchmakingUseCase, navigation: NavigationService, pending_n
 
 func state() -> MatchmakingState:
 	return _state
-
 func current_player_nickname() -> String:
 	return _usecase.current_player_nickname()
+
+
+func current_player_avatar() -> Texture2D:
+	var assets: EquippableAssetService = ServiceRegistry.avatar_assets()
+	var path := _usecase.current_player_avatar_path()
+	EquippedAvatar.ensure_downloaded(assets, path)
+	return EquippedAvatar.texture_for(assets, path)
+
+
+func current_player_stats() -> MatchmakingPlayer:
+	return _usecase.current_player_matchmaking_player()
+
+
+func opponent_avatar(event: MatchmakingFoundEvent) -> Texture2D:
+	var assets: EquippableAssetService = ServiceRegistry.avatar_assets()
+	EquippedAvatar.ensure_downloaded(assets, event.opponent.avatar_asset_path)
+	return EquippedAvatar.texture_for(assets, event.opponent.avatar_asset_path)
 
 func start_search() -> void:
 	if _state == MatchmakingState.SEARCHING:
@@ -62,7 +78,7 @@ func force_leave_and_retry() -> void:
 		_set_error("Não foi possível sair da partida. Voltando ao início.")
 		_set_state(MatchmakingState.ERROR)
 		await (Engine.get_main_loop() as SceneTree).create_timer(1.5).timeout
-		_navigation.go_to(AppRoutes.HOME)
+		_navigation.go_to(AppRoutes.SHELL)
 		return
 	await (Engine.get_main_loop() as SceneTree).create_timer(0.8).timeout
 	if ws.is_socket_connected():
@@ -91,7 +107,7 @@ func _on_searching() -> void:
 func _on_search_cancelled() -> void:
 	_ghost_retry_count = 0
 	_set_state(MatchmakingState.IDLE)
-	_navigation.go_to(AppRoutes.HOME)
+	_navigation.go_to(AppRoutes.SHELL)
 
 func _on_error(message: String) -> void:
 	if not message.to_lower().contains("already in a game"):

@@ -30,6 +30,8 @@ signal board_changed(board: GameBoard)
 signal words_changed(words: Array)
 signal my_inventory_changed(inventory: Array)
 signal opponent_inventory_changed(inventory: Array)
+signal my_avatar_changed(texture: Texture2D)
+signal opponent_avatar_changed(texture: Texture2D)
 signal power_granted(power: GamePower)
 signal turn_state_changed(is_my_turn: bool)
 signal turn_timer_updated(seconds_remaining: float)
@@ -38,9 +40,9 @@ signal effect_state_changed
 signal word_found_feedback(cells: Array, is_me: bool)
 signal trap_event_feedback(event_name: String, x: int, y: int)
 signal trap_animation_requested(x: int, y: int)
-signal notification_requested(message: String)
 signal selected_power_changed(power_id: String)
 signal armed_power_changed(power_id: String, power_type: String, scope: String)
+signal defense_pulse_changed(pulse_ids: Array)
 signal game_ended(is_winner: bool, title: String, subtitle: String)
 
 var _usecase: GameUseCase
@@ -71,9 +73,12 @@ var _armed_power_type: String = ""
 var _is_game_over: bool = false
 
 var _opponent_id: String = ""
+var _my_avatar_path: String = ""
+var _opponent_avatar_path: String = ""
 var _block_click_history: Dictionary = {}
 var _pending_block_actor: String = ""
 var _pending_block_pos := Vector2i(-1, -1)
+var _defense_pulse_ids: Array = []
 
 var _cells_claimed_by_me: Array[Vector2i] = []
 var _cells_claimed_by_opponent: Array[Vector2i] = []
@@ -89,6 +94,8 @@ func _init(usecase: GameUseCase, navigation: NavigationService) -> void:
 	_usecase.words_updated.connect(_on_words_updated)
 	_usecase.my_inventory_updated.connect(_on_my_inventory_updated)
 	_usecase.opponent_inventory_updated.connect(_on_opponent_inventory_updated)
+	_usecase.my_avatar_updated.connect(_on_my_avatar_updated)
+	_usecase.opponent_avatar_updated.connect(_on_opponent_avatar_updated)
 	_usecase.power_granted.connect(_on_power_granted)
 	_usecase.turn_changed.connect(_on_turn_changed)
 	_usecase.my_cell_revealed.connect(_on_my_cell_revealed)
@@ -96,20 +103,26 @@ func _init(usecase: GameUseCase, navigation: NavigationService) -> void:
 	_usecase.trap_event.connect(_on_trap_event)
 	_usecase.my_effect_event.connect(_on_my_effect_event)
 	_usecase.spy_position_changed.connect(_on_spy_position_changed)
+	if _usecase.has_signal("turn_passed"):
+		_usecase.turn_passed.connect(_on_turn_passed)
+	if _usecase.has_signal("my_effects_snapshot"):
+		_usecase.my_effects_snapshot.connect(_on_my_effects_snapshot)
 	_usecase.game_over.connect(_on_game_over)
 	_usecase.connection_lost.connect(_on_connection_lost)
 	_usecase.action_rejected.connect(_on_action_rejected)
 
 
 
-func start(game_id: String, opponent_id: String) -> void:
+func start(game_id: String, opponent_id: String, my_avatar: String = "", opponent_avatar: String = "") -> void:
 	_is_game_over = false
 	_opponent_id = opponent_id
+	_my_avatar_path = ""
+	_opponent_avatar_path = ""
 	_block_click_history.clear()
 	_pending_block_actor = ""
 	_pending_block_pos = Vector2i(-1, -1)
 	_set_loading(true)
-	_usecase.start(game_id, opponent_id)
+	_usecase.start(game_id, opponent_id, my_avatar, opponent_avatar)
 	_set_loading(false)
 
 
@@ -168,6 +181,7 @@ func select_power(power_id: String, power_type: String) -> void:
 	_armed_power_type = power_type
 	selected_power_changed.emit(power_id)
 	armed_power_changed.emit(power_id, power_type, GamePowerCatalog.get_scope(power_type))
+	_refresh_defense_pulse()
 
 
 func on_power_clicked(power_id: String) -> void:
@@ -190,12 +204,14 @@ func on_power_clicked(power_id: String) -> void:
 
 	if _armed_power_id == power_id:
 		clear_selected_power()
+		_refresh_defense_pulse()
 		return
 
 	_armed_power_id = power_id
 	_armed_power_type = power.type
 	selected_power_changed.emit(power_id)
 	armed_power_changed.emit(power_id, power.type, scope)
+	_refresh_defense_pulse()
 
 
 func confirm_armed_global_power() -> void:
@@ -225,9 +241,14 @@ func clear_selected_power() -> void:
 	_armed_power_type = ""
 	selected_power_changed.emit("")
 	armed_power_changed.emit("", "", "")
+	_refresh_defense_pulse()
 
 
 func discard_power(power_id: String) -> void:
+	if _is_frozen:
+		for p in _my_inventory:
+			if p is GamePower and p.id == power_id and GamePowerCatalog.get_counters_for_debuff("PLAYER_FROZEN").has(p.type):
+				return
 	_usecase.discard_power(power_id)
 
 
@@ -238,7 +259,8 @@ func is_inventory_full() -> bool:
 func discard_armed_power() -> void:
 	if _armed_power_id.is_empty():
 		return
-
+	if _is_frozen and GamePowerCatalog.get_counters_for_debuff("PLAYER_FROZEN").has(_armed_power_type):
+		return
 	_usecase.discard_power(_armed_power_id)
 	clear_selected_power()
 
@@ -258,7 +280,7 @@ func leave_game() -> void:
 
 
 func go_to_home() -> void:
-	_navigation.go_to(AppRoutes.HOME)
+	_navigation.go_to(AppRoutes.SHELL)
 
 
 func board() -> GameBoard:
@@ -434,6 +456,35 @@ func has_spied_cell() -> bool:
 	return _has_spied
 
 
+func get_defense_pulse_ids() -> Array:
+	return _defense_pulse_ids.duplicate()
+
+
+func _refresh_defense_pulse() -> void:
+	var new_ids: Array = []
+	if _is_my_turn:
+		if _is_frozen:
+			var counters: Array = GamePowerCatalog.get_counters_for_debuff("PLAYER_FROZEN")
+			for p in _my_inventory:
+				if p is GamePower and counters.has(p.type):
+					new_ids.append(p.id)
+		elif _is_blinded:
+			var counters_blind: Array = GamePowerCatalog.get_counters_for_debuff("PLAYER_BLINDED")
+			for p in _my_inventory:
+				if p is GamePower and counters_blind.has(p.type):
+					if not new_ids.has(p.id):
+						new_ids.append(p.id)
+	var changed := new_ids.size() != _defense_pulse_ids.size()
+	if not changed:
+		for id in new_ids:
+			if not _defense_pulse_ids.has(id):
+				changed = true
+				break
+	if changed:
+		_defense_pulse_ids = new_ids
+		defense_pulse_changed.emit(_defense_pulse_ids.duplicate())
+
+
 func classify_word_owner(word: GameWord) -> String:
 	if not word.found:
 		return ""
@@ -488,11 +539,30 @@ func _on_words_updated(words: Array) -> void:
 func _on_my_inventory_updated(inventory: Array) -> void:
 	_my_inventory = inventory
 	my_inventory_changed.emit(inventory)
+	_refresh_defense_pulse()
 
 
 func _on_opponent_inventory_updated(inventory: Array) -> void:
 	_opponent_inventory = inventory
 	opponent_inventory_changed.emit(inventory)
+
+
+func _on_my_avatar_updated(avatar_asset_path: String) -> void:
+	if avatar_asset_path.is_empty() or avatar_asset_path == _my_avatar_path:
+		return
+	_my_avatar_path = avatar_asset_path
+	var assets: EquippableAssetService = ServiceRegistry.avatar_assets()
+	EquippedAvatar.ensure_downloaded(assets, avatar_asset_path)
+	my_avatar_changed.emit(EquippedAvatar.texture_for(assets, avatar_asset_path))
+
+
+func _on_opponent_avatar_updated(avatar_asset_path: String) -> void:
+	if avatar_asset_path.is_empty() or avatar_asset_path == _opponent_avatar_path:
+		return
+	_opponent_avatar_path = avatar_asset_path
+	var assets: EquippableAssetService = ServiceRegistry.avatar_assets()
+	EquippedAvatar.ensure_downloaded(assets, avatar_asset_path)
+	opponent_avatar_changed.emit(EquippedAvatar.texture_for(assets, avatar_asset_path))
 
 
 func _on_power_granted(power: GamePower) -> void:
@@ -594,6 +664,8 @@ func _on_turn_changed(current_turn_player_id: String, turn_ends_at: String, is_m
 
 	if current_turn_player_id != _last_turn_player_id:
 		_apply_turn_effect_decrement()
+	elif not is_my_turn and (_is_frozen or _is_blinded or _is_immune):
+		_apply_turn_effect_decrement()
 
 	_last_turn_player_id = current_turn_player_id
 	_is_my_turn = is_my_turn
@@ -605,6 +677,9 @@ func _on_turn_changed(current_turn_player_id: String, turn_ends_at: String, is_m
 		if warm_deadline > 0.0:
 			turn_timer_updated.emit(maxf(0.0, warm_deadline - Time.get_unix_time_from_system()))
 
+	if not is_my_turn and not _armed_power_id.is_empty():
+		clear_selected_power()
+	_refresh_defense_pulse()
 	turn_state_changed.emit(is_my_turn)
 
 	if not is_my_turn:
@@ -621,7 +696,7 @@ func _on_my_effect_event(event_name: String) -> void:
 		"PLAYER_UNFREEZE":
 			_is_frozen = false
 			_freeze_turns_left = 0
-		"PLAYER_USE_IMMUNITY", "IMMUNITY_APPLIED":
+		"PLAYER_USE_IMMUNITY", "IMMUNITY_APPLIED", "PLAYER_ARE_IMMUNE":
 			_is_frozen = false
 			_freeze_turns_left = 0
 			_is_blinded = false
@@ -648,8 +723,8 @@ func _on_my_effect_event(event_name: String) -> void:
 		_:
 			AppLogger.debug("GameViewModel: efeito não mapeado: %s" % event_name)
 			return
-
 	effect_state_changed.emit()
+	_refresh_defense_pulse()
 
 
 func _on_spy_position_changed(pos: Vector2i, active: bool) -> void:
@@ -698,6 +773,67 @@ func _apply_turn_effect_decrement() -> void:
 
 	if changed:
 		effect_state_changed.emit()
+		_refresh_defense_pulse()
+
+
+func _on_turn_passed() -> void:
+	if _is_game_over:
+		return
+	AppLogger.debug("GameViewModel: TURN_PASSED decrement freeze=%d blind=%d immune=%d" % [_freeze_turns_left, _blind_turns_left, _immunity_turns_left])
+	_apply_turn_effect_decrement()
+
+
+func _on_my_effects_snapshot(is_frozen: bool, is_blinded: bool, is_immune: bool, freeze_duration: int, blind_duration: int, immune_duration: int, is_spied: bool = false, is_detecting: bool = false) -> void:
+	var changed := false
+	if is_frozen != _is_frozen:
+		_is_frozen = is_frozen
+		if not is_frozen:
+			_freeze_turns_left = 0
+		else:
+			if freeze_duration != -1:
+				_freeze_turns_left = freeze_duration
+			elif _freeze_turns_left <= 0:
+				_freeze_turns_left = FREEZE_TURNS_DEFAULT
+		changed = true
+	elif is_frozen and freeze_duration != -1 and freeze_duration != _freeze_turns_left:
+		_freeze_turns_left = freeze_duration
+		changed = true
+	if is_blinded != _is_blinded:
+		_is_blinded = is_blinded
+		if not is_blinded:
+			_blind_turns_left = 0
+		else:
+			if blind_duration != -1:
+				_blind_turns_left = blind_duration
+			elif _blind_turns_left <= 0:
+				_blind_turns_left = BLIND_TURNS_DEFAULT
+		changed = true
+	elif is_blinded and blind_duration != -1 and blind_duration != _blind_turns_left:
+		_blind_turns_left = blind_duration
+		changed = true
+	if is_immune != _is_immune:
+		_is_immune = is_immune
+		if not is_immune:
+			_immunity_turns_left = 0
+		else:
+			if immune_duration != -1:
+				_immunity_turns_left = immune_duration
+			elif _immunity_turns_left <= 0:
+				_immunity_turns_left = IMMUNITY_TURNS_DEFAULT
+		changed = true
+	elif is_immune and immune_duration != -1 and immune_duration != _immunity_turns_left:
+		_immunity_turns_left = immune_duration
+		changed = true
+	if is_spied != _is_spied:
+		_is_spied = is_spied
+		changed = true
+	if is_detecting != _is_detecting_traps:
+		_is_detecting_traps = is_detecting
+		changed = true
+	if changed:
+		AppLogger.debug("GameViewModel: snapshot sync frozen=%s blind=%s immune=%s spied=%s detecting=%s freeze_left=%d" % [str(_is_frozen), str(_is_blinded), str(_is_immune), str(_is_spied), str(_is_detecting_traps), _freeze_turns_left])
+		effect_state_changed.emit()
+		_refresh_defense_pulse()
 
 
 func _on_game_over(is_winner: bool, reason: String) -> void:
@@ -755,19 +891,18 @@ func _on_action_rejected(error_code: String, cell_x: int, cell_y: int) -> void:
 	if code == "stepped_on_trap" or code.contains("trap"):
 		trap_animation_requested.emit(cell_x, cell_y)
 	elif code == "player_are_immune" or code.contains("imune") or code.contains("immune"):
-		notification_requested.emit("Ataque bloqueado! O oponente está imune 🛡️")
+		pass
 	elif code == "player_not_in_game" or code.contains("not currently in a game"):
 		_show_game_over(true, REASON_OPPONENT_LEFT)
 	elif code == "the selected cell has already been revealed" or code.contains("already been revealed") or code.contains("already_revealed"):
 		pass
 	elif code.contains("frozen") or code.contains("frozen_cannot_act"):
-		notification_requested.emit("Congelado! Use DESCONGELAR ❄️")
+		pass
 	elif code.contains("not_your_turn") or code.contains("not your turn"):
-		notification_requested.emit("Aguarde sua vez ⏳")
+		pass
 	elif code.contains("invalid_player_action") or code.contains("requested player action is invalid"):
-		notification_requested.emit("Ação inválida.")
+		pass
 	else:
-		notification_requested.emit("Ação inválida.")
 		AppLogger.debug("GameViewModel: código de erro desconhecido: %s" % error_code)
 
 

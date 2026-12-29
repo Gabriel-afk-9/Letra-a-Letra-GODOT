@@ -1,6 +1,11 @@
 extends Node
 class_name HttpClient
 
+# Timeout global de toda requisição HTTP do cliente. Sem ele, um
+# request_accepted mas sem resposta deixa o await de request_completed
+# pendurado para sempre e os fluxos de loading nunca terminam. Todos os
+# repositórios compartilham este mesmo valor — nenhum timeout local.
+const REQUEST_TIMEOUT_SECONDS := 15.0
 
 var _auth_provider: AuthProvider
 
@@ -58,6 +63,19 @@ func http_delete(
 	)
 
 
+func http_patch(
+	endpoint: String,
+	body: Dictionary,
+	access_token: String = ""
+) -> HttpResponse:
+	return await _request(
+		HTTPClient.METHOD_PATCH,
+		endpoint,
+		body,
+		access_token
+	)
+
+
 func _request(
 	method: HTTPClient.Method,
 	endpoint: String,
@@ -66,6 +84,7 @@ func _request(
 ) -> HttpResponse:
 
 	var request := HTTPRequest.new()
+	request.timeout = REQUEST_TIMEOUT_SECONDS
 	add_child(request)
 
 	var url := _build_url(endpoint)

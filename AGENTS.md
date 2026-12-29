@@ -2,11 +2,11 @@
 
 ## Project
 
-- Godot 4.7 client (GDScript) for "Letra a Letra", a multiplayer word-hunt game. Backend: external Spring Boot API ([Letra-a-Letra-API](https://github.com/Zidan-09/Letra-a-Letra-API)).
+- Godot 4.8 client (GDScript) for "Letra a Letra", a multiplayer word-hunt game. Backend: external Spring Boot API ([Letra-a-Letra-API](https://github.com/Zidan-09/Letra-a-Letra-API)).
 - **The Godot project root is `game/`** — open `game/project.godot` in the editor, not the repo root.
-- Tests: GUT 9.7.1 `game/addons/gut` — 102 tests 258 asserts <0.5s `godot --headless --path game -s addons/gut/gut_cmdln.gd -gdir=res://tests/unit -ginclude_subdirs -gprefix=test_ -gexit` (ou `Project > Tools > GUT > Run All`; Steam sem PATH use caminho completo `C:\Program Files (x86)\Steam\steamapps\common\Godot Engine\godot.windows.opt.tools.64.exe`). GDScript errors also surface via `F5` at runtime.
+- Tests: GUT 9.7.1 `game/addons/gut` — 467 tests 3078 asserts ~5s `godot --headless --path game -s addons/gut/gut_cmdln.gd -gdir=res://tests/unit -ginclude_subdirs -gprefix=test_ -gexit` (ou `Project > Tools > GUT > Run All`; Steam sem PATH use caminho completo `C:\Program Files (x86)\Steam\steamapps\common\Godot Engine\godot.windows.opt.tools.64.exe`). GDScript errors also surface via `F5` at runtime.
 - No linters, no CI, no package manager.
-- The backend must be running locally. URLs are hardcoded in `game/core/infrastructure/environment/global_environment.gd`: `API_BASE_URL = "http://127.0.0.1:8080"`, `WS_BASE_URL = "ws://127.0.0.1:8080/ws/game"`. Without it, login/matchmaking fail.
+- URLs are hardcoded in `game/core/infrastructure/environment/global_environment.gd`: `API_BASE_URL = "https://admin.letraaletradev.qzz.io/api"`, `WS_BASE_URL = "wss://admin.letraaletradev.qzz.io/api/ws/admin"`. Without a reachable backend, login/matchmaking fail.
 - Code comments and user-facing strings are PT-BR; identifiers are English. Keep this convention.
 
 ## Architecture
@@ -35,7 +35,7 @@ presentation/viewmodels/ # extends BaseViewModel
 ## Async & code style
 
 - All I/O is `await`-based: repositories `await _http_client.http_post(...)`, usecases `await` repositories, viewmodels `await` usecases and emit `loading_changed` / `error_changed` signals (`BaseViewModel`). Views connect to those signals and never block.
-- `HttpClient` returns `HttpResponse` (`.success`, `.body` Dictionary, `.error_message`). Endpoints are paths relative to `API_BASE_URL` (e.g. `/user/auth`); the Bearer token is attached automatically via `SessionStoreAuthProvider`.
+- `HttpClient` returns `HttpResponse` (`.success`, `.body` Dictionary, `.error_message`). Endpoints are paths relative to `API_BASE_URL` (e.g. `/user/auth`); the Bearer token is attached automatically via `SessionStoreAuthProvider`. All requests share one global timeout (`HttpClient.REQUEST_TIMEOUT_SECONDS`) — never add per-call timeouts; without it a non-responding server hangs every `await` and loading states forever.
 - WebSocket: `WebSocketClient` exposes signals (`connected`, `disconnected`, `connection_error`, `message_received`) — repositories subscribe in their `_init`. Matchmaking protocol: event `MATCHMAKING_GAME`, status `FOUNDED`, default gameMode `CATACLYSM`; see `RemoteMatchmakingRepository`.
 - Reusable UI components live in `assets/components/*.tscn` (e.g. `PasswordInput.shake()`, error labels with `show_error()`); button styles in `assets/styles/buttons/` are named `<color>_button_<state>` (`orange_button_default/hover/pressed/home`).
 - Tab indentation (Godot default). `* text=auto eol=lf` via `.gitattributes`; `.godot/` is gitignored — never commit it.

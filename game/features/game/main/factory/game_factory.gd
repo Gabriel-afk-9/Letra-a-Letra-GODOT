@@ -7,7 +7,7 @@ static func bind(view: GameScreen) -> void:
 
 	if not payload is MatchmakingFoundEvent:
 		AppLogger.error("GameFactory: chegou à tela de jogo sem passar pelo matchmaking.")
-		ServiceRegistry.navigation_service().go_to(AppRoutes.HOME)
+		ServiceRegistry.navigation_service().go_to(AppRoutes.SHELL)
 		return
 
 	var event: MatchmakingFoundEvent = payload
@@ -24,5 +24,7 @@ static func bind(view: GameScreen) -> void:
 		event.game_id,
 		event.opponent.id,
 		event.me.nickname,
-		event.opponent.nickname
+		event.opponent.nickname,
+		event.me.avatar_asset_path,
+		event.opponent.avatar_asset_path
 	)
