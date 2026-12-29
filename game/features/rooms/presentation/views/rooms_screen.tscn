@@ -1,32 +1,14 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bmhc8xc22pav4"]
 
-[ext_resource type="Script" path="res://features/rooms/presentation/views/rooms_screen.gd" id="1"]
+[ext_resource type="Script" uid="uid://da48yt1kbh6e" path="res://features/rooms/presentation/views/rooms_screen.gd" id="1"]
 [ext_resource type="Script" uid="uid://c6p8kkcyxj35k" path="res://shared/animation/animated_error_label.gd" id="2"]
 [ext_resource type="Script" uid="uid://bg7inir6k7k6m" path="res://shared/animation/animated_input.gd" id="3"]
 [ext_resource type="Script" uid="uid://btut18wfrac78" path="res://shared/animation/animated_btn.gd" id="4"]
 [ext_resource type="Texture2D" uid="uid://cf6sutetdeefk" path="res://assets/images/icons/refresh.png" id="5"]
-[ext_resource type="StyleBox" path="res://assets/styles/input/input_popup.tres" id="6"]
 [ext_resource type="StyleBox" uid="uid://brk4w17avnm65" path="res://assets/styles/buttons/orange_button_default.tres" id="7"]
 [ext_resource type="StyleBox" uid="uid://b6nvfx34smt17" path="res://assets/styles/buttons/red_button_default.tres" id="8"]
 [ext_resource type="StyleBox" uid="uid://dw3p2i2kuyqou" path="res://assets/styles/buttons/disabled_button.tres" id="9"]
-[ext_resource type="Script" path="res://shared/components/toggle_switch/toggle_switch.gd" id="10"]
-
-[sub_resource type="StyleBoxFlat" id="PanelStyle"]
-bg_color = Color(0.878, 0.914, 0.945, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.118, 0.165, 0.267, 1)
-corner_radius_top_left = 22
-corner_radius_top_right = 22
-corner_radius_bottom_right = 22
-corner_radius_bottom_left = 22
-shadow_color = Color(0, 0, 0, 0.35)
-shadow_size = 8
-shadow_offset = Vector2(0, 4)
-
-[sub_resource type="StyleBoxEmpty" id="NavEmpty"]
+[ext_resource type="Script" uid="uid://mqalvmryp5nq" path="res://shared/components/toggle_switch/toggle_switch.gd" id="10"]
 
 [sub_resource type="StyleBoxFlat" id="ActionGreen"]
 content_margin_left = 12.0
@@ -34,25 +16,6 @@ content_margin_top = 10.0
 content_margin_right = 12.0
 content_margin_bottom = 10.0
 bg_color = Color(0.2, 0.72, 0.42, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.086, 0.318, 0.176, 1)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
-shadow_color = Color(0, 0, 0, 0.28)
-shadow_size = 4
-shadow_offset = Vector2(0, 3)
-
-[sub_resource type="StyleBoxFlat" id="ActionGreenHover"]
-content_margin_left = 12.0
-content_margin_top = 10.0
-content_margin_right = 12.0
-content_margin_bottom = 10.0
-bg_color = Color(0.251, 0.784, 0.478, 1)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
@@ -82,17 +45,17 @@ corner_radius_top_right = 16
 corner_radius_bottom_right = 16
 corner_radius_bottom_left = 16
 
-[sub_resource type="StyleBoxFlat" id="ActionBlue"]
+[sub_resource type="StyleBoxFlat" id="ActionGreenHover"]
 content_margin_left = 12.0
 content_margin_top = 10.0
 content_margin_right = 12.0
 content_margin_bottom = 10.0
-bg_color = Color(0.16, 0.6, 0.85, 1)
+bg_color = Color(0.251, 0.784, 0.478, 1)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
-border_color = Color(0.055, 0.239, 0.361, 1)
+border_color = Color(0.086, 0.318, 0.176, 1)
 corner_radius_top_left = 16
 corner_radius_top_right = 16
 corner_radius_bottom_right = 16
@@ -100,95 +63,6 @@ corner_radius_bottom_left = 16
 shadow_color = Color(0, 0, 0, 0.28)
 shadow_size = 4
 shadow_offset = Vector2(0, 3)
-
-[sub_resource type="StyleBoxFlat" id="ActionBlueHover"]
-content_margin_left = 12.0
-content_margin_top = 10.0
-content_margin_right = 12.0
-content_margin_bottom = 10.0
-bg_color = Color(0.239, 0.678, 0.925, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.055, 0.239, 0.361, 1)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
-shadow_color = Color(0, 0, 0, 0.28)
-shadow_size = 4
-shadow_offset = Vector2(0, 3)
-
-[sub_resource type="StyleBoxFlat" id="ActionBluePressed"]
-content_margin_left = 12.0
-content_margin_top = 12.0
-content_margin_right = 12.0
-content_margin_bottom = 8.0
-bg_color = Color(0.098, 0.478, 0.733, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.035, 0.165, 0.255, 1)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
-
-[sub_resource type="StyleBoxFlat" id="ActionOrange"]
-content_margin_left = 12.0
-content_margin_top = 10.0
-content_margin_right = 12.0
-content_margin_bottom = 10.0
-bg_color = Color(0.96, 0.51, 0.12, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.278, 0.145, 0.027, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-shadow_color = Color(0, 0, 0, 0.28)
-shadow_size = 4
-shadow_offset = Vector2(0, 3)
-
-[sub_resource type="StyleBoxFlat" id="ActionOrangeHover"]
-content_margin_left = 12.0
-content_margin_top = 10.0
-content_margin_right = 12.0
-content_margin_bottom = 10.0
-bg_color = Color(1, 0.573, 0.196, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.278, 0.145, 0.027, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-shadow_color = Color(0, 0, 0, 0.28)
-shadow_size = 4
-shadow_offset = Vector2(0, 3)
-
-[sub_resource type="StyleBoxFlat" id="ActionOrangePressed"]
-content_margin_left = 12.0
-content_margin_top = 12.0
-content_margin_right = 12.0
-content_margin_bottom = 8.0
-bg_color = Color(0.859, 0.427, 0.078, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.22, 0.114, 0.02, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
 
 [sub_resource type="StyleBoxFlat" id="MutedButton"]
 content_margin_left = 12.0
@@ -222,6 +96,60 @@ expand_margin_top = 3.0
 expand_margin_right = 3.0
 expand_margin_bottom = 3.0
 
+[sub_resource type="StyleBoxFlat" id="ActionBlue"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(0.16, 0.6, 0.85, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.055, 0.239, 0.361, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0, 0, 0, 0.28)
+shadow_size = 4
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="ActionBluePressed"]
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.098, 0.478, 0.733, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.035, 0.165, 0.255, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="ActionBlueHover"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(0.239, 0.678, 0.925, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.055, 0.239, 0.361, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0, 0, 0, 0.28)
+shadow_size = 4
+shadow_offset = Vector2(0, 3)
+
 [sub_resource type="StyleBoxFlat" id="SearchBox"]
 content_margin_left = 14.0
 content_margin_top = 10.0
@@ -254,6 +182,79 @@ corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
 
+[sub_resource type="StyleBoxFlat" id="PanelStyle"]
+bg_color = Color(0.878, 0.914, 0.945, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.118, 0.165, 0.267, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 8
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxLine" id="FooterLine"]
+color = Color(0.118, 0.165, 0.267, 0.16)
+thickness = 2
+
+[sub_resource type="StyleBoxFlat" id="ActionOrange"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(0.96, 0.51, 0.12, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.278, 0.145, 0.027, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0, 0, 0, 0.28)
+shadow_size = 4
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="ActionOrangePressed"]
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.859, 0.427, 0.078, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.22, 0.114, 0.02, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="ActionOrangeHover"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(1, 0.573, 0.196, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.278, 0.145, 0.027, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0, 0, 0, 0.28)
+shadow_size = 4
+shadow_offset = Vector2(0, 3)
+
 [sub_resource type="StyleBoxFlat" id="PagerPill"]
 content_margin_left = 16.0
 content_margin_top = 6.0
@@ -269,6 +270,25 @@ corner_radius_top_left = 12
 corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="QuickOrange"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.96, 0.51, 0.12, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.118, 0.165, 0.267, 1)
+corner_radius_top_left = 26
+corner_radius_top_right = 26
+corner_radius_bottom_right = 26
+corner_radius_bottom_left = 26
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 5
+shadow_offset = Vector2(0, 3)
 
 [sub_resource type="StyleBoxFlat" id="PopupCard"]
 content_margin_left = 0.0
@@ -321,30 +341,7 @@ corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
 
-[sub_resource type="StyleBoxLine" id="FooterLine"]
-color = Color(0.118, 0.165, 0.267, 0.16)
-thickness = 2
-
-[sub_resource type="StyleBoxFlat" id="QuickOrange"]
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-bg_color = Color(0.96, 0.51, 0.12, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.118, 0.165, 0.267, 1)
-corner_radius_top_left = 26
-corner_radius_top_right = 26
-corner_radius_bottom_right = 26
-corner_radius_bottom_left = 26
-shadow_color = Color(0, 0, 0, 0.35)
-shadow_size = 5
-shadow_offset = Vector2(0, 3)
-
-[node name="RoomsScreen" type="Control"]
+[node name="RoomsScreen" type="Control" unique_id=2084866101]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -353,10 +350,10 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
 
-[node name="AutoRefreshTimer" type="Timer" parent="."]
+[node name="AutoRefreshTimer" type="Timer" parent="." unique_id=2022758317]
 wait_time = 30.0
 
-[node name="Center" type="MarginContainer" parent="."]
+[node name="Center" type="MarginContainer" parent="." unique_id=1905880343]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -368,11 +365,11 @@ theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 8
 
-[node name="VBox" type="VBoxContainer" parent="Center"]
+[node name="VBox" type="VBoxContainer" parent="Center" unique_id=195002418]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="Title" type="Label" parent="Center/VBox"]
+[node name="Title" type="Label" parent="Center/VBox" unique_id=691326972]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -380,7 +377,7 @@ theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 26
 text = "Salas Personalizadas"
 
-[node name="Subtitle" type="Label" parent="Center/VBox"]
+[node name="Subtitle" type="Label" parent="Center/VBox" unique_id=338073813]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 0.82)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -389,7 +386,7 @@ theme_override_font_sizes/font_size = 13
 text = "Crie a sua sala ou entre em uma sala aberta"
 autowrap_mode = 2
 
-[node name="FeedbackLabel" type="Label" parent="Center/VBox"]
+[node name="FeedbackLabel" type="Label" parent="Center/VBox" unique_id=634077463]
 visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -400,11 +397,11 @@ horizontal_alignment = 1
 autowrap_mode = 2
 script = ExtResource("2")
 
-[node name="ActionsRow" type="HBoxContainer" parent="Center/VBox"]
+[node name="ActionsRow" type="HBoxContainer" parent="Center/VBox" unique_id=853519484]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="CreateBtn" type="Button" parent="Center/VBox/ActionsRow"]
+[node name="CreateBtn" type="Button" parent="Center/VBox/ActionsRow" unique_id=789500031]
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -413,14 +410,14 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("ActionGreen")
-theme_override_styles/hover = SubResource("ActionGreenHover")
 theme_override_styles/pressed = SubResource("ActionGreenPressed")
+theme_override_styles/hover = SubResource("ActionGreenHover")
 theme_override_styles/disabled = SubResource("MutedButton")
 theme_override_styles/focus = SubResource("FocusRingOrange")
 text = "+ Criar sala"
 script = ExtResource("4")
 
-[node name="CodeBtn" type="Button" parent="Center/VBox/ActionsRow"]
+[node name="CodeBtn" type="Button" parent="Center/VBox/ActionsRow" unique_id=6143444]
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -429,18 +426,18 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("ActionBlue")
-theme_override_styles/hover = SubResource("ActionBlueHover")
 theme_override_styles/pressed = SubResource("ActionBluePressed")
+theme_override_styles/hover = SubResource("ActionBlueHover")
 theme_override_styles/disabled = SubResource("MutedButton")
 theme_override_styles/focus = SubResource("FocusRingOrange")
 text = "Entrar com código"
 script = ExtResource("4")
 
-[node name="SearchRow" type="HBoxContainer" parent="Center/VBox"]
+[node name="SearchRow" type="HBoxContainer" parent="Center/VBox" unique_id=132096907]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="SearchInput" type="LineEdit" parent="Center/VBox/SearchRow"]
+[node name="SearchInput" type="LineEdit" parent="Center/VBox/SearchRow" unique_id=376476238]
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -452,11 +449,11 @@ theme_override_styles/read_only = SubResource("SearchBox")
 theme_override_styles/focus = SubResource("SearchBoxFocus")
 placeholder_text = "Buscar sala pelo nome"
 max_length = 32
-select_all_on_focus = true
 clear_button_enabled = true
+select_all_on_focus = true
 script = ExtResource("3")
 
-[node name="SearchBtn" type="Button" parent="Center/VBox/SearchRow"]
+[node name="SearchBtn" type="Button" parent="Center/VBox/SearchRow" unique_id=214545363]
 custom_minimum_size = Vector2(104, 50)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -464,57 +461,57 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("ActionBlue")
-theme_override_styles/hover = SubResource("ActionBlueHover")
 theme_override_styles/pressed = SubResource("ActionBluePressed")
+theme_override_styles/hover = SubResource("ActionBlueHover")
 theme_override_styles/disabled = SubResource("MutedButton")
 theme_override_styles/focus = SubResource("FocusRingOrange")
 text = "Buscar"
 script = ExtResource("4")
 
-[node name="ContentPanel" type="PanelContainer" parent="Center/VBox"]
+[node name="ContentPanel" type="PanelContainer" parent="Center/VBox" unique_id=381056035]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_styles/panel = SubResource("PanelStyle")
 
-[node name="ContentMargin" type="MarginContainer" parent="Center/VBox/ContentPanel"]
+[node name="ContentMargin" type="MarginContainer" parent="Center/VBox/ContentPanel" unique_id=2046302949]
 layout_mode = 2
 theme_override_constants/margin_left = 14
 theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 14
 theme_override_constants/margin_bottom = 10
 
-[node name="RoomsSection" type="VBoxContainer" parent="Center/VBox/ContentPanel/ContentMargin"]
+[node name="RoomsSection" type="VBoxContainer" parent="Center/VBox/ContentPanel/ContentMargin" unique_id=752744071]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="RoomsScroll" type="ScrollContainer" parent="Center/VBox/ContentPanel/ContentMargin/RoomsSection"]
+[node name="RoomsScroll" type="ScrollContainer" parent="Center/VBox/ContentPanel/ContentMargin/RoomsSection" unique_id=631418106]
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="RoomsRows" type="VBoxContainer" parent="Center/VBox/ContentPanel/ContentMargin/RoomsSection/RoomsScroll"]
+[node name="RoomsRows" type="VBoxContainer" parent="Center/VBox/ContentPanel/ContentMargin/RoomsSection/RoomsScroll" unique_id=715242002]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
-[node name="RoomsStatusLabel" type="Label" parent="Center/VBox/ContentPanel/ContentMargin/RoomsSection"]
+[node name="RoomsStatusLabel" type="Label" parent="Center/VBox/ContentPanel/ContentMargin/RoomsSection" unique_id=1210318346]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.118, 0.165, 0.267, 1)
 theme_override_font_sizes/font_size = 15
 horizontal_alignment = 1
 autowrap_mode = 2
 
-[node name="PagerSeparator" type="HSeparator" parent="Center/VBox/ContentPanel/ContentMargin/RoomsSection"]
+[node name="PagerSeparator" type="HSeparator" parent="Center/VBox/ContentPanel/ContentMargin/RoomsSection" unique_id=1841119682]
 layout_mode = 2
 theme_override_constants/separation = 6
 theme_override_styles/separator = SubResource("FooterLine")
 
-[node name="PagerRow" type="HBoxContainer" parent="Center/VBox/ContentPanel/ContentMargin/RoomsSection"]
+[node name="PagerRow" type="HBoxContainer" parent="Center/VBox/ContentPanel/ContentMargin/RoomsSection" unique_id=607941252]
 layout_mode = 2
 theme_override_constants/separation = 10
 alignment = 1
 
-[node name="PrevBtn" type="Button" parent="Center/VBox/ContentPanel/ContentMargin/RoomsSection/PagerRow"]
+[node name="PrevBtn" type="Button" parent="Center/VBox/ContentPanel/ContentMargin/RoomsSection/PagerRow" unique_id=1901174895]
 custom_minimum_size = Vector2(72, 44)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -522,25 +519,25 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("ActionOrange")
-theme_override_styles/hover = SubResource("ActionOrangeHover")
 theme_override_styles/pressed = SubResource("ActionOrangePressed")
+theme_override_styles/hover = SubResource("ActionOrangeHover")
 theme_override_styles/disabled = SubResource("MutedButton")
 theme_override_styles/focus = SubResource("FocusRingOrange")
 text = "<"
 
-[node name="PagePill" type="PanelContainer" parent="Center/VBox/ContentPanel/ContentMargin/RoomsSection/PagerRow"]
+[node name="PagePill" type="PanelContainer" parent="Center/VBox/ContentPanel/ContentMargin/RoomsSection/PagerRow" unique_id=28765434]
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_styles/panel = SubResource("PagerPill")
 
-[node name="PageMargin" type="MarginContainer" parent="Center/VBox/ContentPanel/ContentMargin/RoomsSection/PagerRow/PagePill"]
+[node name="PageMargin" type="MarginContainer" parent="Center/VBox/ContentPanel/ContentMargin/RoomsSection/PagerRow/PagePill" unique_id=856824434]
 layout_mode = 2
 theme_override_constants/margin_left = 14
 theme_override_constants/margin_top = 4
 theme_override_constants/margin_right = 14
 theme_override_constants/margin_bottom = 4
 
-[node name="PageLabel" type="Label" parent="Center/VBox/ContentPanel/ContentMargin/RoomsSection/PagerRow/PagePill/PageMargin"]
+[node name="PageLabel" type="Label" parent="Center/VBox/ContentPanel/ContentMargin/RoomsSection/PagerRow/PagePill/PageMargin" unique_id=1958235281]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.118, 0.165, 0.267, 1)
 theme_override_font_sizes/font_size = 18
@@ -548,7 +545,7 @@ text = "Pág 1"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="NextBtn" type="Button" parent="Center/VBox/ContentPanel/ContentMargin/RoomsSection/PagerRow"]
+[node name="NextBtn" type="Button" parent="Center/VBox/ContentPanel/ContentMargin/RoomsSection/PagerRow" unique_id=577987811]
 custom_minimum_size = Vector2(72, 44)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -556,13 +553,13 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("ActionBlue")
-theme_override_styles/hover = SubResource("ActionBlueHover")
 theme_override_styles/pressed = SubResource("ActionBluePressed")
+theme_override_styles/hover = SubResource("ActionBlueHover")
 theme_override_styles/disabled = SubResource("MutedButton")
 theme_override_styles/focus = SubResource("FocusRingOrange")
 text = ">"
 
-[node name="TopCorner" type="HBoxContainer" parent="."]
+[node name="TopCorner" type="HBoxContainer" parent="." unique_id=421220441]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 1.0
@@ -574,13 +571,13 @@ offset_bottom = 64.0
 grow_horizontal = 0
 alignment = 2
 
-[node name="RefreshBtn" type="Button" parent="TopCorner"]
+[node name="RefreshBtn" type="Button" parent="TopCorner" unique_id=1078687819]
 custom_minimum_size = Vector2(56, 56)
 layout_mode = 2
 theme_override_constants/icon_max_width = 28
 theme_override_styles/normal = SubResource("QuickOrange")
-theme_override_styles/hover = SubResource("QuickOrange")
 theme_override_styles/pressed = SubResource("QuickOrange")
+theme_override_styles/hover = SubResource("QuickOrange")
 theme_override_styles/disabled = SubResource("MutedButton")
 theme_override_styles/focus = SubResource("FocusRingOrange")
 icon = ExtResource("5")
@@ -588,7 +585,7 @@ icon_alignment = 1
 expand_icon = true
 script = ExtResource("4")
 
-[node name="CreatePopup" type="Control" parent="."]
+[node name="CreatePopup" type="Control" parent="." unique_id=1171006179]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -597,7 +594,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="DimBackground" type="ColorRect" parent="CreatePopup"]
+[node name="DimBackground" type="ColorRect" parent="CreatePopup" unique_id=1756432455]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -606,7 +603,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 0.62)
 
-[node name="Center" type="CenterContainer" parent="CreatePopup"]
+[node name="Center" type="CenterContainer" parent="CreatePopup" unique_id=1868167538]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -614,24 +611,24 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Card" type="PanelContainer" parent="CreatePopup/Center"]
+[node name="Card" type="PanelContainer" parent="CreatePopup/Center" unique_id=657065425]
 custom_minimum_size = Vector2(320, 0)
 clip_contents = true
 layout_mode = 2
 theme_override_styles/panel = SubResource("PopupCard")
 
-[node name="Margin" type="MarginContainer" parent="CreatePopup/Center/Card"]
+[node name="Margin" type="MarginContainer" parent="CreatePopup/Center/Card" unique_id=423234086]
 layout_mode = 2
 theme_override_constants/margin_left = 26
 theme_override_constants/margin_top = 22
 theme_override_constants/margin_right = 26
 theme_override_constants/margin_bottom = 22
 
-[node name="Form" type="VBoxContainer" parent="CreatePopup/Center/Card/Margin"]
+[node name="Form" type="VBoxContainer" parent="CreatePopup/Center/Card/Margin" unique_id=525862353]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Title" type="Label" parent="CreatePopup/Center/Card/Margin/Form"]
+[node name="Title" type="Label" parent="CreatePopup/Center/Card/Margin/Form" unique_id=13637061]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -641,7 +638,7 @@ text = "CRIAR SALA"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Subtitle" type="Label" parent="CreatePopup/Center/Card/Margin/Form"]
+[node name="Subtitle" type="Label" parent="CreatePopup/Center/Card/Margin/Form" unique_id=674950583]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.4, 0.45, 0.53, 1)
@@ -650,7 +647,7 @@ text = "Dê um nome para a sala e escolha as opções."
 horizontal_alignment = 1
 autowrap_mode = 2
 
-[node name="ErrorLabel" type="Label" parent="CreatePopup/Center/Card/Margin/Form"]
+[node name="ErrorLabel" type="Label" parent="CreatePopup/Center/Card/Margin/Form" unique_id=17325581]
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -661,7 +658,7 @@ vertical_alignment = 1
 autowrap_mode = 2
 script = ExtResource("2")
 
-[node name="NameInput" type="LineEdit" parent="CreatePopup/Center/Card/Margin/Form"]
+[node name="NameInput" type="LineEdit" parent="CreatePopup/Center/Card/Margin/Form" unique_id=1397649730]
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -675,28 +672,27 @@ max_length = 32
 select_all_on_focus = true
 script = ExtResource("3")
 
-[node name="SpectatorsRow" type="HBoxContainer" parent="CreatePopup/Center/Card/Margin/Form"]
+[node name="SpectatorsRow" type="HBoxContainer" parent="CreatePopup/Center/Card/Margin/Form" unique_id=1160019763]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="SpectatorsLabel" type="Label" parent="CreatePopup/Center/Card/Margin/Form/SpectatorsRow"]
+[node name="SpectatorsLabel" type="Label" parent="CreatePopup/Center/Card/Margin/Form/SpectatorsRow" unique_id=925301997]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 4
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 16
 text = "Permitir espectadores"
 vertical_alignment = 1
 clip_text = true
 
-[node name="SpectatorsSwitch" type="Control" parent="CreatePopup/Center/Card/Margin/Form/SpectatorsRow"]
+[node name="SpectatorsSwitch" type="Control" parent="CreatePopup/Center/Card/Margin/Form/SpectatorsRow" unique_id=795022903]
 custom_minimum_size = Vector2(76, 36)
 layout_mode = 2
 size_flags_vertical = 4
 script = ExtResource("10")
 initial_on = true
 
-[node name="SpectatorsHint" type="Label" parent="CreatePopup/Center/Card/Margin/Form"]
+[node name="SpectatorsHint" type="Label" parent="CreatePopup/Center/Card/Margin/Form" unique_id=12824334]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.5, 0.545, 0.612, 1)
@@ -704,27 +700,26 @@ theme_override_font_sizes/font_size = 12
 text = "Outros jogadores podem acompanhar a partida sem entrar no tabuleiro."
 autowrap_mode = 2
 
-[node name="PrivateRow" type="HBoxContainer" parent="CreatePopup/Center/Card/Margin/Form"]
+[node name="PrivateRow" type="HBoxContainer" parent="CreatePopup/Center/Card/Margin/Form" unique_id=1047569666]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="PrivateLabel" type="Label" parent="CreatePopup/Center/Card/Margin/Form/PrivateRow"]
+[node name="PrivateLabel" type="Label" parent="CreatePopup/Center/Card/Margin/Form/PrivateRow" unique_id=1178656234]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 4
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 16
 text = "Sala privada"
 vertical_alignment = 1
 clip_text = true
 
-[node name="PrivateSwitch" type="Control" parent="CreatePopup/Center/Card/Margin/Form/PrivateRow"]
+[node name="PrivateSwitch" type="Control" parent="CreatePopup/Center/Card/Margin/Form/PrivateRow" unique_id=187658436]
 custom_minimum_size = Vector2(76, 36)
 layout_mode = 2
 size_flags_vertical = 4
 script = ExtResource("10")
 
-[node name="PrivateHint" type="Label" parent="CreatePopup/Center/Card/Margin/Form"]
+[node name="PrivateHint" type="Label" parent="CreatePopup/Center/Card/Margin/Form" unique_id=1358321912]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.5, 0.545, 0.612, 1)
@@ -732,11 +727,11 @@ theme_override_font_sizes/font_size = 12
 text = "A sala fica oculta da lista pública e só é acessível por código."
 autowrap_mode = 2
 
-[node name="ButtonRow" type="HBoxContainer" parent="CreatePopup/Center/Card/Margin/Form"]
+[node name="ButtonRow" type="HBoxContainer" parent="CreatePopup/Center/Card/Margin/Form" unique_id=1745814379]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="CancelBtn" type="Button" parent="CreatePopup/Center/Card/Margin/Form/ButtonRow"]
+[node name="CancelBtn" type="Button" parent="CreatePopup/Center/Card/Margin/Form/ButtonRow" unique_id=2006293237]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -751,7 +746,7 @@ theme_override_styles/focus = SubResource("FocusRingOrange")
 text = "CANCELAR"
 script = ExtResource("4")
 
-[node name="ConfirmBtn" type="Button" parent="CreatePopup/Center/Card/Margin/Form/ButtonRow"]
+[node name="ConfirmBtn" type="Button" parent="CreatePopup/Center/Card/Margin/Form/ButtonRow" unique_id=1105104151]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -766,7 +761,7 @@ theme_override_styles/focus = SubResource("FocusRingOrange")
 text = "CRIAR"
 script = ExtResource("4")
 
-[node name="CodePopup" type="Control" parent="."]
+[node name="CodePopup" type="Control" parent="." unique_id=341546560]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -775,7 +770,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="DimBackground" type="ColorRect" parent="CodePopup"]
+[node name="DimBackground" type="ColorRect" parent="CodePopup" unique_id=224027644]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -784,7 +779,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 0.62)
 
-[node name="Center" type="CenterContainer" parent="CodePopup"]
+[node name="Center" type="CenterContainer" parent="CodePopup" unique_id=1107424199]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -792,24 +787,24 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Card" type="PanelContainer" parent="CodePopup/Center"]
+[node name="Card" type="PanelContainer" parent="CodePopup/Center" unique_id=1532983602]
 custom_minimum_size = Vector2(320, 0)
 clip_contents = true
 layout_mode = 2
 theme_override_styles/panel = SubResource("PopupCard")
 
-[node name="Margin" type="MarginContainer" parent="CodePopup/Center/Card"]
+[node name="Margin" type="MarginContainer" parent="CodePopup/Center/Card" unique_id=933581293]
 layout_mode = 2
 theme_override_constants/margin_left = 26
 theme_override_constants/margin_top = 22
 theme_override_constants/margin_right = 26
 theme_override_constants/margin_bottom = 22
 
-[node name="Form" type="VBoxContainer" parent="CodePopup/Center/Card/Margin"]
+[node name="Form" type="VBoxContainer" parent="CodePopup/Center/Card/Margin" unique_id=71986762]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Title" type="Label" parent="CodePopup/Center/Card/Margin/Form"]
+[node name="Title" type="Label" parent="CodePopup/Center/Card/Margin/Form" unique_id=321887233]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -819,7 +814,7 @@ text = "ENTRAR COM CÓDIGO"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Subtitle" type="Label" parent="CodePopup/Center/Card/Margin/Form"]
+[node name="Subtitle" type="Label" parent="CodePopup/Center/Card/Margin/Form" unique_id=1246265389]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.4, 0.45, 0.53, 1)
@@ -828,7 +823,7 @@ text = "Digite o código compartilhado pelo dono da sala."
 horizontal_alignment = 1
 autowrap_mode = 2
 
-[node name="ErrorLabel" type="Label" parent="CodePopup/Center/Card/Margin/Form"]
+[node name="ErrorLabel" type="Label" parent="CodePopup/Center/Card/Margin/Form" unique_id=1209537535]
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -839,7 +834,7 @@ vertical_alignment = 1
 autowrap_mode = 2
 script = ExtResource("2")
 
-[node name="CodeInput" type="LineEdit" parent="CodePopup/Center/Card/Margin/Form"]
+[node name="CodeInput" type="LineEdit" parent="CodePopup/Center/Card/Margin/Form" unique_id=1843681273]
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -849,12 +844,12 @@ theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("PopupInput")
 theme_override_styles/focus = SubResource("PopupInputFocus")
 placeholder_text = "Código da sala"
-max_length = 64
 alignment = 1
+max_length = 64
 select_all_on_focus = true
 script = ExtResource("3")
 
-[node name="ResultLabel" type="Label" parent="CodePopup/Center/Card/Margin/Form"]
+[node name="ResultLabel" type="Label" parent="CodePopup/Center/Card/Margin/Form" unique_id=526036239]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.118, 0.165, 0.267, 1)
@@ -862,11 +857,11 @@ theme_override_font_sizes/font_size = 14
 horizontal_alignment = 1
 autowrap_mode = 2
 
-[node name="ButtonRow" type="HBoxContainer" parent="CodePopup/Center/Card/Margin/Form"]
+[node name="ButtonRow" type="HBoxContainer" parent="CodePopup/Center/Card/Margin/Form" unique_id=158591032]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="CancelBtn" type="Button" parent="CodePopup/Center/Card/Margin/Form/ButtonRow"]
+[node name="CancelBtn" type="Button" parent="CodePopup/Center/Card/Margin/Form/ButtonRow" unique_id=1681036651]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -881,7 +876,7 @@ theme_override_styles/focus = SubResource("FocusRingOrange")
 text = "CANCELAR"
 script = ExtResource("4")
 
-[node name="ConfirmBtn" type="Button" parent="CodePopup/Center/Card/Margin/Form/ButtonRow"]
+[node name="ConfirmBtn" type="Button" parent="CodePopup/Center/Card/Margin/Form/ButtonRow" unique_id=1341600073]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3

@@ -1,4 +1,4 @@
-[gd_resource type="StyleBoxFlat" format=3]
+[gd_resource type="StyleBoxFlat" format=3 uid="uid://bgj2mef0yha3e"]
 
 [resource]
 content_margin_left = 20.0
@@ -15,5 +15,3 @@ corner_radius_top_left = 50
 corner_radius_top_right = 50
 corner_radius_bottom_right = 50
 corner_radius_bottom_left = 50
-expand_margin_left = 0.0
-expand_margin_right = 0.0

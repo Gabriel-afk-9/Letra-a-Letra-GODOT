@@ -8,7 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://cfaxrdbtgo6w2" path="res://assets/images/cells/a-cell.png" id="4_yo8vn"]
 [ext_resource type="Texture2D" uid="uid://c2jgqct6t1mv5" path="res://assets/images/cells/l-cell-right.png" id="5_u32c6"]
 [ext_resource type="StyleBox" uid="uid://c4k4a5wm5p4y3" path="res://features/loading/assets/styles/loading_bar_bg.tres" id="6_bar_bg"]
-[ext_resource type="StyleBox" path="res://features/loading/assets/styles/loading_bar_fill.tres" id="7_bar_fill"]
+[ext_resource type="StyleBox" uid="uid://6dtfeixf2idr" path="res://features/loading/assets/styles/loading_bar_fill.tres" id="7_bar_fill"]
 [ext_resource type="StyleBox" uid="uid://brk4w17avnm65" path="res://assets/styles/buttons/orange_button_default.tres" id="8_orange"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_logo"]

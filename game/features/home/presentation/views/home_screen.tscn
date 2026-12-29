@@ -70,8 +70,6 @@ corner_radius_top_right = 9
 corner_radius_bottom_right = 9
 corner_radius_bottom_left = 9
 
-[sub_resource type="StyleBoxEmpty" id="NavEmpty"]
-
 [sub_resource type="StyleBoxFlat" id="FocusRingWhite"]
 bg_color = Color(0, 0, 0, 0)
 border_width_left = 3
@@ -83,22 +81,6 @@ corner_radius_top_left = 16
 corner_radius_top_right = 16
 corner_radius_bottom_right = 16
 corner_radius_bottom_left = 16
-expand_margin_left = 3.0
-expand_margin_top = 3.0
-expand_margin_right = 3.0
-expand_margin_bottom = 3.0
-
-[sub_resource type="StyleBoxFlat" id="FocusRingOrange"]
-bg_color = Color(0, 0, 0, 0)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.96, 0.51, 0.12, 1)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_right = 18
-corner_radius_bottom_left = 18
 expand_margin_left = 3.0
 expand_margin_top = 3.0
 expand_margin_right = 3.0
@@ -130,69 +112,6 @@ corner_radius_top_left = 16
 corner_radius_top_right = 16
 corner_radius_bottom_right = 16
 corner_radius_bottom_left = 16
-
-[sub_resource type="StyleBoxFlat" id="InfoBtnStyle"]
-bg_color = Color(1, 1, 1, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0, 0, 0, 1)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_right = 18
-corner_radius_bottom_left = 18
-
-[sub_resource type="StyleBoxFlat" id="ModeCardStyle"]
-bg_color = Color(1, 1, 1, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.118, 0.165, 0.267, 1)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_right = 18
-corner_radius_bottom_left = 18
-shadow_color = Color(0, 0, 0, 0.4)
-shadow_size = 10
-shadow_offset = Vector2(0, 5)
-
-[sub_resource type="StyleBoxFlat" id="OptCasual"]
-bg_color = Color(0.925, 0.945, 0.973, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.157, 0.478, 0.722, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-
-[sub_resource type="StyleBoxFlat" id="OptBot"]
-bg_color = Color(0.914, 0.965, 0.925, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.129, 0.573, 0.298, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-
-[sub_resource type="StyleBoxFlat" id="OptRank"]
-bg_color = Color(0.976, 0.937, 0.898, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.796, 0.396, 0.078, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
 
 [sub_resource type="StyleBoxFlat" id="ModeBotStyle"]
 content_margin_left = 12.0
@@ -231,6 +150,22 @@ corner_radius_bottom_left = 18
 shadow_color = Color(0, 0, 0, 0.35)
 shadow_size = 6
 shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="ModeDisabled"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(0.702, 0.729, 0.769, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.478, 0.502, 0.541, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
 
 [sub_resource type="StyleBoxFlat" id="ModeCasualStyle"]
 content_margin_left = 12.0
@@ -308,21 +243,86 @@ shadow_color = Color(0, 0, 0, 0.35)
 shadow_size = 6
 shadow_offset = Vector2(0, 3)
 
-[sub_resource type="StyleBoxFlat" id="ModeDisabled"]
-content_margin_left = 12.0
-content_margin_top = 10.0
-content_margin_right = 12.0
-content_margin_bottom = 10.0
-bg_color = Color(0.702, 0.729, 0.769, 1)
+[sub_resource type="StyleBoxFlat" id="InfoBtnStyle"]
+bg_color = Color(1, 1, 1, 1)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
-border_color = Color(0.478, 0.502, 0.541, 1)
+border_color = Color(0, 0, 0, 1)
 corner_radius_top_left = 18
 corner_radius_top_right = 18
 corner_radius_bottom_right = 18
 corner_radius_bottom_left = 18
+
+[sub_resource type="StyleBoxFlat" id="FocusRingOrange"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.96, 0.51, 0.12, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxFlat" id="ModeCardStyle"]
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.118, 0.165, 0.267, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_size = 10
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxFlat" id="OptCasual"]
+bg_color = Color(0.925, 0.945, 0.973, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.157, 0.478, 0.722, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxEmpty" id="NavEmpty"]
+
+[sub_resource type="StyleBoxFlat" id="OptBot"]
+bg_color = Color(0.914, 0.965, 0.925, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.129, 0.573, 0.298, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="OptRank"]
+bg_color = Color(0.976, 0.937, 0.898, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.796, 0.396, 0.078, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
 
 [node name="HomeScreen" type="Control" unique_id=2082771205]
 layout_mode = 3
@@ -750,21 +750,20 @@ theme_override_constants/margin_bottom = 16
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="ModeHeaderRow" type="HBoxContainer" parent="ModePopup/Center/CardWrapper/ModeCard/ModeCardMargin/ModeCardVBox"]
+[node name="ModeHeaderRow" type="HBoxContainer" parent="ModePopup/Center/CardWrapper/ModeCard/ModeCardMargin/ModeCardVBox" unique_id=1961060938]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="ModeTitle" type="Label" parent="ModePopup/Center/CardWrapper/ModeCard/ModeCardMargin/ModeCardVBox/ModeHeaderRow"]
+[node name="ModeTitle" type="Label" parent="ModePopup/Center/CardWrapper/ModeCard/ModeCardMargin/ModeCardVBox/ModeHeaderRow" unique_id=1427655297]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 4
 theme_override_colors/font_color = Color(0.118, 0.165, 0.267, 1)
 theme_override_font_sizes/font_size = 20
 text = "MODOS DE JOGO"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="CloseBtn" type="Button" parent="ModePopup/Center/CardWrapper/ModeCard/ModeCardMargin/ModeCardVBox/ModeHeaderRow"]
+[node name="CloseBtn" type="Button" parent="ModePopup/Center/CardWrapper/ModeCard/ModeCardMargin/ModeCardVBox/ModeHeaderRow" unique_id=1116668031]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_vertical = 4
@@ -819,6 +818,7 @@ theme_override_constants/separation = 8
 alignment = 1
 
 [node name="OptCasualIcon" type="TextureRect" parent="ModePopup/Center/CardWrapper/ModeCard/ModeCardMargin/ModeCardVBox/OptCasualBtn/OptCasualBox/OptCasualTopRow" unique_id=2132301538]
+modulate = Color(0.157, 0.478, 0.722, 1)
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 size_flags_vertical = 4
@@ -826,7 +826,6 @@ mouse_filter = 2
 texture = ExtResource("9")
 expand_mode = 1
 stretch_mode = 5
-modulate = Color(0.157, 0.478, 0.722, 1)
 
 [node name="OptCasualName" type="Label" parent="ModePopup/Center/CardWrapper/ModeCard/ModeCardMargin/ModeCardVBox/OptCasualBtn/OptCasualBox/OptCasualTopRow" unique_id=126870883]
 layout_mode = 2
@@ -874,6 +873,7 @@ theme_override_constants/separation = 8
 alignment = 1
 
 [node name="OptBotIcon" type="TextureRect" parent="ModePopup/Center/CardWrapper/ModeCard/ModeCardMargin/ModeCardVBox/OptBotBtn/OptBotBox/OptBotTopRow" unique_id=1986996209]
+modulate = Color(0.129, 0.573, 0.298, 1)
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 size_flags_vertical = 4
@@ -881,7 +881,6 @@ mouse_filter = 2
 texture = ExtResource("15")
 expand_mode = 1
 stretch_mode = 5
-modulate = Color(0.129, 0.573, 0.298, 1)
 
 [node name="OptBotName" type="Label" parent="ModePopup/Center/CardWrapper/ModeCard/ModeCardMargin/ModeCardVBox/OptBotBtn/OptBotBox/OptBotTopRow" unique_id=1636775737]
 layout_mode = 2

@@ -1,11 +1,15 @@
-[gd_scene format=3 uid="uid://pause_popup_001"]
+[gd_scene format=3 uid="uid://1bhn4pglai24"]
 
-[ext_resource type="Script" path="res://assets/components/game/pause/pause_popup.gd" id="1_pause"]
-[ext_resource type="StyleBox" path="res://assets/styles/buttons/red_button_default.tres" id="2_red"]
-[ext_resource type="StyleBox" path="res://assets/styles/buttons/white_button_default.tres" id="3_white"]
-[ext_resource type="StyleBox" path="res://assets/styles/buttons/disabled_button.tres" id="4_disabled"]
+[ext_resource type="Script" uid="uid://k0gfyvmrxyw2" path="res://assets/components/game/pause/pause_popup.gd" id="1_pause"]
+[ext_resource type="StyleBox" uid="uid://b6nvfx34smt17" path="res://assets/styles/buttons/red_button_default.tres" id="2_red"]
+[ext_resource type="StyleBox" uid="uid://bwx12tjd5y2dv" path="res://assets/styles/buttons/white_button_default.tres" id="3_white"]
+[ext_resource type="StyleBox" uid="uid://dw3p2i2kuyqou" path="res://assets/styles/buttons/disabled_button.tres" id="4_disabled"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
 bg_color = Color(1, 0.972549, 0.90588236, 1)
 border_width_left = 4
 border_width_top = 4
@@ -19,12 +23,12 @@ corner_radius_bottom_left = 22
 shadow_color = Color(0, 0, 0, 0.35)
 shadow_size = 6
 shadow_offset = Vector2(0, 6)
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pill"]
+content_margin_left = 16.0
+content_margin_top = 4.0
+content_margin_right = 16.0
+content_margin_bottom = 4.0
 bg_color = Color(1, 1, 1, 1)
 border_width_left = 3
 border_width_top = 3
@@ -35,10 +39,6 @@ corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
-content_margin_left = 16.0
-content_margin_top = 4.0
-content_margin_right = 16.0
-content_margin_bottom = 4.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_close"]
 bg_color = Color(0.9372549, 0.26666668, 0.26666668, 1)
@@ -52,7 +52,8 @@ corner_radius_top_right = 16
 corner_radius_bottom_right = 16
 corner_radius_bottom_left = 16
 
-[node name="PausePopup" type="Control" groups=["pause_popup"]]
+[node name="PausePopup" type="Control" unique_id=719056475 groups=["pause_popup"]]
+visible = false
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -60,9 +61,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_pause")
-visible = false
 
-[node name="DimBackground" type="ColorRect" parent="."]
+[node name="DimBackground" type="ColorRect" parent="." unique_id=2129076212]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -70,9 +70,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 0.55)
-mouse_filter = 0
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Center" type="CenterContainer" parent="." unique_id=1192444083]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -83,33 +82,32 @@ mouse_filter = 2
 
 [node name="Card" type="PanelContainer" parent="Center" unique_id=1446789548]
 custom_minimum_size = Vector2(320, 200)
-clip_contents = false
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_card")
 
-[node name="Margin" type="MarginContainer" parent="Center/Card"]
+[node name="Margin" type="MarginContainer" parent="Center/Card" unique_id=542082010]
 layout_mode = 2
 theme_override_constants/margin_left = 18
 theme_override_constants/margin_top = 22
 theme_override_constants/margin_right = 18
 theme_override_constants/margin_bottom = 18
 
-[node name="RootVBox" type="VBoxContainer" parent="Center/Card/Margin"]
+[node name="RootVBox" type="VBoxContainer" parent="Center/Card/Margin" unique_id=2141855637]
 layout_mode = 2
 theme_override_constants/separation = 16
 alignment = 1
 
-[node name="TitlePillWrap" type="Control" parent="Center/Card/Margin/RootVBox"]
+[node name="TitlePillWrap" type="Control" parent="Center/Card/Margin/RootVBox" unique_id=1200982084]
 custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="TitlePill" type="PanelContainer" parent="Center/Card/Margin/RootVBox/TitlePillWrap"]
+[node name="TitlePill" type="PanelContainer" parent="Center/Card/Margin/RootVBox/TitlePillWrap" unique_id=1054283409]
 layout_mode = 1
-anchors_preset = 5
+anchors_preset = 8
 anchor_left = 0.5
-anchor_right = 0.5
 anchor_top = 0.5
+anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -62.0
 offset_top = -34.0
@@ -119,7 +117,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_pill")
 
-[node name="Label" type="Label" parent="Center/Card/Margin/RootVBox/TitlePillWrap/TitlePill"]
+[node name="Label" type="Label" parent="Center/Card/Margin/RootVBox/TitlePillWrap/TitlePill" unique_id=1610481234]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.11764706, 0.22745098, 0.5411765, 1)
 theme_override_font_sizes/font_size = 16
@@ -127,14 +125,12 @@ text = "PAUSE"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="CloseButton" type="Button" parent="Center/Card/Margin/RootVBox/TitlePillWrap"]
+[node name="CloseButton" type="Button" parent="Center/Card/Margin/RootVBox/TitlePillWrap" unique_id=313185147]
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 1
-anchors_preset = 9
+anchors_preset = 1
 anchor_left = 1.0
-anchor_top = 0.0
 anchor_right = 1.0
-anchor_bottom = 0.0
 offset_left = -38.0
 offset_top = -28.0
 offset_right = -6.0
@@ -149,17 +145,17 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_close")
 theme_override_styles/disabled = SubResource("StyleBoxFlat_close")
 text = "×"
 
-[node name="Content" type="VBoxContainer" parent="Center/Card/Margin/RootVBox"]
+[node name="Content" type="VBoxContainer" parent="Center/Card/Margin/RootVBox" unique_id=427275830]
 layout_mode = 2
 theme_override_constants/separation = 12
 alignment = 1
 
-[node name="DefaultActions" type="VBoxContainer" parent="Center/Card/Margin/RootVBox/Content"]
+[node name="DefaultActions" type="VBoxContainer" parent="Center/Card/Margin/RootVBox/Content" unique_id=1915837968]
 layout_mode = 2
 theme_override_constants/separation = 12
 alignment = 1
 
-[node name="LeaveButton" type="Button" parent="Center/Card/Margin/RootVBox/Content/DefaultActions"]
+[node name="LeaveButton" type="Button" parent="Center/Card/Margin/RootVBox/Content/DefaultActions" unique_id=46855152]
 custom_minimum_size = Vector2(200, 48)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -171,13 +167,13 @@ theme_override_styles/hover = ExtResource("2_red")
 theme_override_styles/disabled = ExtResource("4_disabled")
 text = "SAIR"
 
-[node name="ConfirmActions" type="VBoxContainer" parent="Center/Card/Margin/RootVBox/Content"]
+[node name="ConfirmActions" type="VBoxContainer" parent="Center/Card/Margin/RootVBox/Content" unique_id=1940456866]
 visible = false
 layout_mode = 2
 theme_override_constants/separation = 12
 alignment = 1
 
-[node name="ConfirmLabel" type="Label" parent="Center/Card/Margin/RootVBox/Content/ConfirmActions"]
+[node name="ConfirmLabel" type="Label" parent="Center/Card/Margin/RootVBox/Content/ConfirmActions" unique_id=1226390939]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.078431375, 0.078431375, 0.078431375, 1)
 theme_override_font_sizes/font_size = 14
@@ -185,12 +181,12 @@ text = "Tem certeza que deseja sair?"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Row" type="HBoxContainer" parent="Center/Card/Margin/RootVBox/Content/ConfirmActions"]
+[node name="Row" type="HBoxContainer" parent="Center/Card/Margin/RootVBox/Content/ConfirmActions" unique_id=1136734883]
 layout_mode = 2
 theme_override_constants/separation = 8
 alignment = 1
 
-[node name="CancelButton" type="Button" parent="Center/Card/Margin/RootVBox/Content/ConfirmActions/Row"]
+[node name="CancelButton" type="Button" parent="Center/Card/Margin/RootVBox/Content/ConfirmActions/Row" unique_id=2061194080]
 custom_minimum_size = Vector2(130, 44)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -202,7 +198,7 @@ theme_override_styles/hover = ExtResource("3_white")
 theme_override_styles/disabled = ExtResource("4_disabled")
 text = "CANCELAR"
 
-[node name="ConfirmLeaveButton" type="Button" parent="Center/Card/Margin/RootVBox/Content/ConfirmActions/Row"]
+[node name="ConfirmLeaveButton" type="Button" parent="Center/Card/Margin/RootVBox/Content/ConfirmActions/Row" unique_id=952642240]
 custom_minimum_size = Vector2(130, 44)
 layout_mode = 2
 size_flags_horizontal = 3

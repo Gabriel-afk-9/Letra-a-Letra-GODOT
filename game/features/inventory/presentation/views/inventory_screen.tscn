@@ -2,6 +2,22 @@
 
 [ext_resource type="Script" uid="uid://wc1gdbvsl0pu" path="res://features/inventory/presentation/views/inventory_screen.gd" id="1"]
 
+[sub_resource type="StyleBoxFlat" id="CountPill"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.16, 0.6, 0.85, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.118, 0.165, 0.267, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
 [sub_resource type="StyleBoxFlat" id="PanelStyle"]
 bg_color = Color(0.878, 0.914, 0.945, 1)
 border_width_left = 3
@@ -17,7 +33,9 @@ shadow_color = Color(0, 0, 0, 0.35)
 shadow_size = 8
 shadow_offset = Vector2(0, 4)
 
-[sub_resource type="StyleBoxEmpty" id="NavEmpty"]
+[sub_resource type="StyleBoxLine" id="FooterLine"]
+color = Color(0.118, 0.165, 0.267, 0.16)
+thickness = 2
 
 [sub_resource type="StyleBoxFlat" id="ArrowOrange"]
 content_margin_left = 12.0
@@ -44,44 +62,6 @@ content_margin_top = 8.0
 content_margin_right = 12.0
 content_margin_bottom = 8.0
 bg_color = Color(1, 0.573, 0.196, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.118, 0.165, 0.267, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-shadow_color = Color(0, 0, 0, 0.28)
-shadow_size = 4
-shadow_offset = Vector2(0, 3)
-
-[sub_resource type="StyleBoxFlat" id="ArrowBlue"]
-content_margin_left = 12.0
-content_margin_top = 8.0
-content_margin_right = 12.0
-content_margin_bottom = 8.0
-bg_color = Color(0.16, 0.6, 0.85, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.118, 0.165, 0.267, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-shadow_color = Color(0, 0, 0, 0.28)
-shadow_size = 4
-shadow_offset = Vector2(0, 3)
-
-[sub_resource type="StyleBoxFlat" id="ArrowBlueHover"]
-content_margin_left = 12.0
-content_margin_top = 8.0
-content_margin_right = 12.0
-content_margin_bottom = 8.0
-bg_color = Color(0.239, 0.678, 0.925, 1)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
@@ -143,15 +123,11 @@ corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
-[sub_resource type="StyleBoxLine" id="FooterLine"]
-color = Color(0.118, 0.165, 0.267, 0.16)
-thickness = 2
-
-[sub_resource type="StyleBoxFlat" id="CountPill"]
-content_margin_left = 14.0
-content_margin_top = 6.0
-content_margin_right = 14.0
-content_margin_bottom = 6.0
+[sub_resource type="StyleBoxFlat" id="ArrowBlue"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
 bg_color = Color(0.16, 0.6, 0.85, 1)
 border_width_left = 3
 border_width_top = 3
@@ -162,6 +138,28 @@ corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
+shadow_color = Color(0, 0, 0, 0.28)
+shadow_size = 4
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="ArrowBlueHover"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.239, 0.678, 0.925, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.118, 0.165, 0.267, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0, 0, 0, 0.28)
+shadow_size = 4
+shadow_offset = Vector2(0, 3)
 
 [node name="InventoryScreen" type="Control" unique_id=1475450406]
 layout_mode = 3
@@ -190,21 +188,21 @@ layout_mode = 2
 size_flags_horizontal = 4
 theme_override_constants/separation = 8
 
-[node name="Header" type="MarginContainer" parent="Content/MainVBox"]
+[node name="Header" type="MarginContainer" parent="Content/MainVBox" unique_id=902137653]
 layout_mode = 2
 theme_override_constants/margin_bottom = 8
 
-[node name="HeaderRow" type="HBoxContainer" parent="Content/MainVBox/Header"]
+[node name="HeaderRow" type="HBoxContainer" parent="Content/MainVBox/Header" unique_id=234861804]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="HeaderLeft" type="VBoxContainer" parent="Content/MainVBox/Header/HeaderRow"]
+[node name="HeaderLeft" type="VBoxContainer" parent="Content/MainVBox/Header/HeaderRow" unique_id=1704310269]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 theme_override_constants/separation = 2
 
-[node name="Title" type="Label" parent="Content/MainVBox/Header/HeaderRow/HeaderLeft"]
+[node name="Title" type="Label" parent="Content/MainVBox/Header/HeaderRow/HeaderLeft" unique_id=26718738]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -212,7 +210,7 @@ theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 26
 text = "Inventário"
 
-[node name="Subtitle" type="Label" parent="Content/MainVBox/Header/HeaderRow/HeaderLeft"]
+[node name="Subtitle" type="Label" parent="Content/MainVBox/Header/HeaderRow/HeaderLeft" unique_id=52029995]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 0.82)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -221,12 +219,12 @@ theme_override_font_sizes/font_size = 13
 text = "Personalize avatar, molduras e tabuleiro"
 autowrap_mode = 2
 
-[node name="CountPill" type="PanelContainer" parent="Content/MainVBox/Header/HeaderRow"]
+[node name="CountPill" type="PanelContainer" parent="Content/MainVBox/Header/HeaderRow" unique_id=1850063980]
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_styles/panel = SubResource("CountPill")
 
-[node name="CountLabel" type="Label" parent="Content/MainVBox/Header/HeaderRow/CountPill"]
+[node name="CountLabel" type="Label" parent="Content/MainVBox/Header/HeaderRow/CountPill" unique_id=405009023]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 13
@@ -280,7 +278,7 @@ theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 10
 columns = 3
 
-[node name="PagerSeparator" type="HSeparator" parent="Content/MainVBox/Panel/PanelMargin/PanelVBox"]
+[node name="PagerSeparator" type="HSeparator" parent="Content/MainVBox/Panel/PanelMargin/PanelVBox" unique_id=1688726730]
 layout_mode = 2
 theme_override_constants/separation = 6
 theme_override_styles/separator = SubResource("FooterLine")

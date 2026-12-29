@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://392bfbe95390"]
+[gd_scene format=3 uid="uid://4a2bfbfa54a0"]
 
 [ext_resource type="Script" uid="uid://58iuo0h857ki" path="res://assets/components/game/overlays/blind_vignette.gd" id="1"]
 
@@ -15,19 +15,20 @@ fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
 
 [node name="BlindVignette" type="Control" unique_id=9000002]
+visible = false
+modulate = Color(1, 1, 1, 0)
+z_index = 51
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-z_index = 51
-visible = false
-modulate = Color(1, 1, 1, 0)
 script = ExtResource("1")
 
 [node name="Vignette" type="TextureRect" parent="." unique_id=9000003]
-anchors_preset = 15
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2

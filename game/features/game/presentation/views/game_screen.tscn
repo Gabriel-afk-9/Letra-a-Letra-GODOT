@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://ul113dm7j71v" path="res://features/game/presentation/views/game_screen.gd" id="1_1u5yy"]
 [ext_resource type="Texture2D" uid="uid://hb4b5dimdw5i" path="res://assets/images/backgrounds/vertical_clean.jpg" id="2_fiugi"]
-[ext_resource type="StyleBox" uid="uid://b6nvfx34smt17" path="res://assets/styles/buttons/red_button_default.tres" id="4_fiugi"]
 [ext_resource type="PackedScene" uid="uid://3137f64a7ed1" path="res://assets/components/game/overlays/effect_overlay.tscn" id="5_overlay"]
 [ext_resource type="PackedScene" uid="uid://4a2bfbfa54a0" path="res://assets/components/game/overlays/blind_vignette.tscn" id="6_overlay"]
 [ext_resource type="PackedScene" uid="uid://3a03eab57f86" path="res://assets/components/game/overlays/game_over_overlay.tscn" id="7_overlay"]
@@ -10,20 +9,17 @@
 [ext_resource type="PackedScene" uid="uid://ddb8wp0fauvyu" path="res://assets/components/game/board/board_view.tscn" id="9_board"]
 [ext_resource type="PackedScene" uid="uid://dta42alvsxkio" path="res://assets/components/game/inventory/inventory_panel.tscn" id="10_inv"]
 [ext_resource type="PackedScene" uid="uid://vslro5xl6klg" path="res://assets/components/game/player/player_info_bar.tscn" id="11_player"]
-[ext_resource type="Texture2D" path="res://assets/images/icons/config-icon.png" id="12_config"]
-[ext_resource type="PackedScene" path="res://assets/components/game/pause/pause_popup.tscn" id="13_pause"]
+[ext_resource type="Texture2D" uid="uid://c6bifs6l41y1w" path="res://assets/images/icons/config-icon.png" id="12_config"]
+[ext_resource type="PackedScene" uid="uid://1bhn4pglai24" path="res://assets/components/game/pause/pause_popup.tscn" id="13_pause"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_halfmoon"]
 bg_color = Color(0.078431375, 0.078431375, 0.078431375, 1)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
-border_width_bottom = 0
 border_color = Color(0.14509805, 0.3882353, 0.92156863, 1)
 corner_radius_top_left = 40
 corner_radius_top_right = 40
-corner_radius_bottom_right = 0
-corner_radius_bottom_left = 0
 shadow_color = Color(0, 0, 0, 0.25)
 shadow_size = 4
 shadow_offset = Vector2(0, -2)
@@ -125,40 +121,24 @@ size_flags_horizontal = 4
 
 [node name="EffectOverlay" parent="." unique_id=9000010 instance=ExtResource("5_overlay")]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 
 [node name="BlindVignette" parent="." unique_id=9000011 instance=ExtResource("6_overlay")]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 
 [node name="GameOverOverlay" parent="." unique_id=9000020 instance=ExtResource("7_overlay")]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 
 [node name="FooterConfigButton" type="Control" parent="." unique_id=9000030]
+z_index = 60
 layout_mode = 1
 anchors_preset = 12
-anchor_left = 0.0
-anchor_right = 1.0
 anchor_top = 1.0
+anchor_right = 1.0
 anchor_bottom = 1.0
 offset_top = -36.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-z_index = 60
 
 [node name="CenterWrap" type="CenterContainer" parent="FooterConfigButton" unique_id=9000031]
 layout_mode = 1
@@ -183,21 +163,15 @@ theme_override_constants/margin_bottom = 2
 
 [node name="ConfigButton" type="Button" parent="FooterConfigButton/CenterWrap/HalfMoon/Margin" unique_id=9000034]
 layout_mode = 2
-icon = ExtResource("12_config")
-expand_icon = true
-icon_alignment = 1
-flat = true
 focus_mode = 0
-mouse_filter = 0
+icon = ExtResource("12_config")
+flat = true
+icon_alignment = 1
+expand_icon = true
 
 [node name="PausePopup" parent="." unique_id=9000040 instance=ExtResource("13_pause")]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 z_index = 90
+layout_mode = 1
 
 [editable path="MarginContainer/MainLayout/PlayerInfoBar"]
 [editable path="MarginContainer/MainLayout/PlayerInfoBar/CardsRow/MyCardWrapper/MyPlayerCard"]

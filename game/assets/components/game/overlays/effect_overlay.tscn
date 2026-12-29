@@ -3,13 +3,13 @@
 [ext_resource type="Script" uid="uid://b70j7tnpn0rnv" path="res://assets/components/game/overlays/effect_overlay.gd" id="1"]
 
 [node name="EffectOverlay" type="ColorRect" unique_id=9000001]
+visible = false
+modulate = Color(1, 1, 1, 0)
+z_index = 50
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-z_index = 50
-visible = false
-modulate = Color(1, 1, 1, 0)
 script = ExtResource("1")

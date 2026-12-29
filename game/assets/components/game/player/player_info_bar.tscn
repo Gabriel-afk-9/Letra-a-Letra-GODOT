@@ -1,6 +1,6 @@
-[gd_scene format=3 uid="uid://b8c7d6e5f4a3b2c1d0e9f8a7"]
+[gd_scene format=3 uid="uid://vslro5xl6klg"]
 
-[ext_resource type="Script" uid="uid://a1b2c3d4e5f6a7b8c9d0e1f2" path="res://assets/components/game/player/player_info_bar.gd" id="1_bar"]
+[ext_resource type="Script" uid="uid://dydlm4d1c2djh" path="res://assets/components/game/player/player_info_bar.gd" id="1_bar"]
 [ext_resource type="PackedScene" uid="uid://bntemtnyff4y2" path="res://assets/components/new/PlayerCard.tscn" id="2_card"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_circle"]
@@ -16,11 +16,9 @@ corner_radius_bottom_right = 22
 corner_radius_bottom_left = 22
 
 [node name="PlayerInfoBar" type="VBoxContainer" unique_id=2024784364]
-clip_contents = false
 script = ExtResource("1_bar")
 
 [node name="ArrowsRow" type="HBoxContainer" parent="." unique_id=9000200]
-clip_contents = false
 custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
 theme_override_constants/separation = 6
@@ -31,20 +29,18 @@ custom_minimum_size = Vector2(130, 14)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
-size_flags_stretch_ratio = 1.0
 
 [node name="MyArrow" type="Polygon2D" parent="ArrowsRow/MyArrowSlot" unique_id=9000202]
 visible = false
 position = Vector2(65, 2)
 polygon = PackedVector2Array(0, 0, 12, 0, 6, 8)
-color = Color(1, 1, 1, 1)
 
 [node name="MyArrowBorder" type="Polygon2D" parent="ArrowsRow/MyArrowSlot" unique_id=9000203]
 visible = false
 z_index = -1
 position = Vector2(65, 2)
-polygon = PackedVector2Array(-1, -1, 13, -1, 6, 9.5)
 color = Color(0, 0, 0, 1)
+polygon = PackedVector2Array(-1, -1, 13, -1, 6, 9.5)
 
 [node name="TimerArrowSpacer" type="Control" parent="ArrowsRow" unique_id=9000204]
 custom_minimum_size = Vector2(48, 0)
@@ -55,20 +51,18 @@ custom_minimum_size = Vector2(130, 14)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
-size_flags_stretch_ratio = 1.0
 
 [node name="OpponentArrow" type="Polygon2D" parent="ArrowsRow/OpponentArrowSlot" unique_id=9000206]
 visible = false
 position = Vector2(65, 2)
 polygon = PackedVector2Array(0, 0, 12, 0, 6, 8)
-color = Color(1, 1, 1, 1)
 
 [node name="OpponentArrowBorder" type="Polygon2D" parent="ArrowsRow/OpponentArrowSlot" unique_id=9000207]
 visible = false
 z_index = -1
 position = Vector2(65, 2)
-polygon = PackedVector2Array(-1, -1, 13, -1, 6, 9.5)
 color = Color(0, 0, 0, 1)
+polygon = PackedVector2Array(-1, -1, 13, -1, 6, 9.5)
 
 [node name="CardsRow" type="HBoxContainer" parent="." unique_id=1702989824]
 layout_mode = 2
@@ -80,7 +74,6 @@ custom_minimum_size = Vector2(130, 94)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
-size_flags_stretch_ratio = 1.0
 
 [node name="MyPlayerCard" parent="CardsRow/MyCardWrapper" unique_id=1864201814 instance=ExtResource("2_card")]
 layout_mode = 1
@@ -127,7 +120,6 @@ custom_minimum_size = Vector2(130, 94)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
-size_flags_stretch_ratio = 1.0
 
 [node name="OpponentPlayerCard" parent="CardsRow/OpponentCardWrapper" unique_id=585961095 instance=ExtResource("2_card")]
 layout_mode = 1
