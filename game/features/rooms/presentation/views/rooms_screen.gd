@@ -147,8 +147,11 @@ func _setup_focus_chain() -> void:
 
 
 func _focus_default_control() -> void:
-	await get_tree().process_frame
-	if not is_visible_in_tree():
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		return
+	await tree.process_frame
+	if not is_inside_tree() or not is_visible_in_tree():
 		return
 	if _create_popup.visible or _code_popup.visible:
 		return
@@ -692,7 +695,12 @@ func _on_create_pressed() -> void:
 	_set_create_loading(false)
 	_focus_return = _create_btn
 	_create_popup.show()
-	await get_tree().process_frame
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		return
+	await tree.process_frame
+	if not is_inside_tree():
+		return
 	if is_instance_valid(_create_name_input):
 		_create_name_input.grab_focus()
 
@@ -759,7 +767,12 @@ func _on_code_pressed() -> void:
 	_code_result.text = ""
 	_focus_return = _code_btn
 	_code_popup.show()
-	await get_tree().process_frame
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		return
+	await tree.process_frame
+	if not is_inside_tree():
+		return
 	if is_instance_valid(_code_input):
 		_code_input.grab_focus()
 

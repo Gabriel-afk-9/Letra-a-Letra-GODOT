@@ -131,8 +131,11 @@ func enter(_params: Dictionary) -> void:
 
 
 func _focus_default_control() -> void:
-	await get_tree().process_frame
-	if not is_visible_in_tree():
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		return
+	await tree.process_frame
+	if not is_inside_tree() or not is_visible_in_tree():
 		return
 	if mode_popup.visible:
 		return
@@ -275,7 +278,12 @@ func _on_mode_bar_gui_input(event: InputEvent) -> void:
 
 func _open_mode_popup() -> void:
 	mode_popup.show()
-	await get_tree().process_frame
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		return
+	await tree.process_frame
+	if not is_inside_tree():
+		return
 	if is_instance_valid(close_btn):
 		close_btn.grab_focus()
 

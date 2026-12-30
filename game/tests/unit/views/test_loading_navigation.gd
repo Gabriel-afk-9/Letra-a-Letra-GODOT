@@ -49,3 +49,24 @@ func test_home_uses_cached_user_first() -> void:
 	assert_true(gd.contains("load_initial"), "home deve priorizar o usuário pré-carregado")
 	var vm := FileAccess.get_file_as_string("res://features/home/presentation/viewmodels/home_viewmodel.gd")
 	assert_true(vm.contains("InitialDataStore"), "home viewmodel deve conhecer o InitialDataStore")
+
+
+func test_loading_animation_survives_instant_cache_navigation() -> void:
+	# Cache completo => Loading navega para a Shell no mesmo frame em
+	# que a tela nasce. A animacao das celulas (_start_top_animation)
+	# nao pode aguardar process_frame via get_tree() de um no que ja
+	# saiu da arvore ("Invalid access to property 'process_frame'").
+	var gd := FileAccess.get_file_as_string("res://features/loading/presentation/views/loading_screen.gd")
+	var idx := gd.find("func _start_top_animation")
+	assert_true(idx >= 0, "_start_top_animation existe")
+	var snippet := gd.substr(idx, 600)
+	assert_false(snippet.contains("await get_tree()"), "animacao nao pode usar get_tree() cru")
+	assert_true(snippet.contains("Engine.get_main_loop()"), "animacao deve usar a SceneTree global")
+	assert_true(snippet.contains("is_inside_tree()"), "animacao deve abortar fora da arvore")
+
+	var main_gd := FileAccess.get_file_as_string("res://features/main/presentation/views/main_screen.gd")
+	var main_idx := main_gd.find("func _start_top_animation")
+	assert_true(main_idx >= 0, "_start_top_animation da main existe")
+	var main_snippet := main_gd.substr(main_idx, 600)
+	assert_false(main_snippet.contains("await get_tree()"), "main nao pode usar get_tree() cru na animacao")
+	assert_true(main_snippet.contains("Engine.get_main_loop()"), "main deve usar a SceneTree global")

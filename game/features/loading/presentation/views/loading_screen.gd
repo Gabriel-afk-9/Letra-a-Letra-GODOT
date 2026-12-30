@@ -49,8 +49,13 @@ const CELL_TILT := 0.15
 
 
 func _start_top_animation() -> void:
-	await get_tree().process_frame
-	await get_tree().process_frame
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		return
+	await tree.process_frame
+	if not is_inside_tree():
+		return
+	await tree.process_frame
 	if not is_inside_tree():
 		return
 	var cells: Array[TextureRect] = [cell_1, cell_2, cell_3]

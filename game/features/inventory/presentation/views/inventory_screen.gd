@@ -171,8 +171,11 @@ func _apply_safe_area() -> void:
 
 
 func _focus_default_control() -> void:
-	await get_tree().process_frame
-	if not is_visible_in_tree():
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		return
+	await tree.process_frame
+	if not is_inside_tree() or not is_visible_in_tree():
 		return
 	if _grid.get_child_count() > 0:
 		var first := _grid.get_child(0) as Control
