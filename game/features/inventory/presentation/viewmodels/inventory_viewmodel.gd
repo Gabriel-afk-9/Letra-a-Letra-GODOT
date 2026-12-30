@@ -16,6 +16,7 @@ const SECTION_OTHERS := "OTHERS"
 var _usecase: InventoryUseCase
 var _assets: EquippableAssetService
 var _data_store: InitialDataStore
+var _cache_usecase: CacheInitialDataUseCase = null
 var _items: Array = []
 var _seeded_from_store: bool = false
 var _action_id: String = ""
@@ -24,11 +25,13 @@ var _action_id: String = ""
 func _init(
 	usecase: InventoryUseCase,
 	assets: EquippableAssetService,
-	data_store: InitialDataStore = null
+	data_store: InitialDataStore = null,
+	cache_usecase: CacheInitialDataUseCase = null
 ) -> void:
 	_usecase = usecase
 	_assets = assets
 	_data_store = data_store
+	_cache_usecase = cache_usecase
 	if _assets != null:
 		_assets.asset_ready.connect(_on_asset_ready)
 		_assets.download_failed.connect(_on_download_failed)
@@ -60,6 +63,8 @@ func refresh() -> void:
 	_items = result.get("items", [])
 	if _data_store != null:
 		_data_store.set_inventory(_items)
+	if _cache_usecase != null:
+		_cache_usecase.execute()
 	inventory_changed.emit()
 
 

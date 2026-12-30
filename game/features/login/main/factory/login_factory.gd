@@ -16,7 +16,12 @@ static func create() -> LoginViewModel:
 	var enter_offline_usecase := EnterOfflineSessionUseCase.new(
 		LocalPlayerDataRepository.new(),
 		SessionStore,
-		services.initial_data_store()
+		services.initial_data_store(),
+		HydrateInitialDataUseCase.new(
+			services.initial_data_cache_repository(),
+			services.initial_data_store(),
+			SessionStore
+		)
 	)
 
 	return LoginViewModel.new(

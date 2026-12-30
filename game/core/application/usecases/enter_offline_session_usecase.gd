@@ -10,16 +10,19 @@ class_name EnterOfflineSessionUseCase
 var _player_data_repository: PlayerDataRepository
 var _session_store
 var _data_store: InitialDataStore
+var _hydrate_usecase: HydrateInitialDataUseCase = null
 
 
 func _init(
 	player_data_repository: PlayerDataRepository,
 	session_store,
-	data_store: InitialDataStore
+	data_store: InitialDataStore,
+	hydrate_usecase: HydrateInitialDataUseCase = null
 ) -> void:
 	_player_data_repository = player_data_repository
 	_session_store = session_store
 	_data_store = data_store
+	_hydrate_usecase = hydrate_usecase
 
 
 func execute() -> User:
@@ -34,4 +37,8 @@ func execute() -> User:
 	if _session_store != null and _session_store.has_method("set_online"):
 		_session_store.set_online(false)
 	_data_store.set_user(user)
+	# Completa os demais grupos (loja/inventário/amigos) a partir do
+	# arquivo de cache, quando disponível para este usuário.
+	if _hydrate_usecase != null:
+		_hydrate_usecase.execute()
 	return user

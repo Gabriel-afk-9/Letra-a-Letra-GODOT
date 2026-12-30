@@ -24,6 +24,7 @@ const ERROR_STILL_PENDING := "the friend request is still pending"
 
 var _usecase: FriendsUseCase
 var _data_store: InitialDataStore
+var _cache_usecase: CacheInitialDataUseCase = null
 var _seeded_from_store: bool = false
 
 var _friends: Array = []
@@ -57,9 +58,10 @@ var _discover_busy: bool = false
 var _action_id: String = ""
 
 
-func _init(usecase: FriendsUseCase, data_store: InitialDataStore = null) -> void:
+func _init(usecase: FriendsUseCase, data_store: InitialDataStore = null, cache_usecase: CacheInitialDataUseCase = null) -> void:
 	_usecase = usecase
 	_data_store = data_store
+	_cache_usecase = cache_usecase
 
 
 func load_initial() -> void:
@@ -199,6 +201,10 @@ func load_friends_page(page: int) -> void:
 	_friends = result.get("friends", [])
 	_total_pages = maxi(1, int(result.get("total_pages", 1)))
 	_page = mini(maxi(0, page), _total_pages - 1)
+	if _data_store != null:
+		_data_store.set_friends(_friends, _page, _total_pages, int(result.get("total_elements", 0)))
+		_data_store.mark_friends_loaded()
+	_persist_cache()
 	friends_changed.emit()
 
 
@@ -226,6 +232,9 @@ func refresh_pending() -> void:
 		return
 	_pending_failed = false
 	_pending = result.get("requests", [])
+	if _data_store != null:
+		_data_store.set_pending(_pending)
+	_persist_cache()
 	pending_changed.emit()
 
 
@@ -243,6 +252,9 @@ func refresh_sent() -> void:
 		return
 	_sent_failed = false
 	_sent_requests = result.get("requests", [])
+	if _data_store != null:
+		_data_store.set_sent(_sent_requests)
+	_persist_cache()
 	sent_changed.emit()
 
 
@@ -430,12 +442,23 @@ func _resolve_pending(other_id: String, kind: String) -> void:
 
 func _remove_pending(other_id: String) -> void:
 	_pending = _without_other(_pending, other_id)
+	if _data_store != null:
+		_data_store.set_pending(_pending)
+	_persist_cache()
 	pending_changed.emit()
 
 
 func _remove_sent(other_id: String) -> void:
 	_sent_requests = _without_other(_sent_requests, other_id)
+	if _data_store != null:
+		_data_store.set_sent(_sent_requests)
+	_persist_cache()
 	sent_changed.emit()
+
+
+func _persist_cache() -> void:
+	if _cache_usecase != null:
+		_cache_usecase.execute()
 
 
 func _without_other(items: Array, other_id: String) -> Array:

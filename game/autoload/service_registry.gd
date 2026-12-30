@@ -12,6 +12,7 @@ var _game_repository: RemoteGameRepository
 var _user_repository: RemoteUserRepository
 var _current_user_provider: CurrentUserProvider
 var _initial_data_store: InitialDataStore
+var _initial_data_cache_repository: InitialDataCacheRepository
 var _avatar_assets: EquippableAssetService
 
 func _enter_tree() -> void:
@@ -39,6 +40,7 @@ func _enter_tree() -> void:
 	_game_repository = RemoteGameRepository.new(_websocket_client, _current_user_provider)
 
 	_initial_data_store = InitialDataStore.new()
+	_initial_data_cache_repository = LocalInitialDataCacheRepository.new()
 	_avatar_assets = EquippableAssetService.new()
 	add_child(_avatar_assets)
 
@@ -72,6 +74,9 @@ func current_user_provider() -> CurrentUserProvider:
 
 func initial_data_store() -> InitialDataStore:
 	return _initial_data_store
+
+func initial_data_cache_repository() -> InitialDataCacheRepository:
+	return _initial_data_cache_repository
 
 func avatar_assets() -> EquippableAssetService:
 	return _avatar_assets

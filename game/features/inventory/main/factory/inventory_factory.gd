@@ -11,4 +11,13 @@ static func create() -> InventoryViewModel:
 	var usecase := InventoryUseCase.new(repository)
 	var assets := EquippableAssetService.new()
 
-	return InventoryViewModel.new(usecase, assets, services.initial_data_store())
+	return InventoryViewModel.new(
+		usecase,
+		assets,
+		services.initial_data_store(),
+		CacheInitialDataUseCase.new(
+			services.initial_data_cache_repository(),
+			services.initial_data_store(),
+			SessionStore
+		)
+	)

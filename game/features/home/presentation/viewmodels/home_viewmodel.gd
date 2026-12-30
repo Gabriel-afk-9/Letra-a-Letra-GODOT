@@ -12,6 +12,7 @@ var _login_repository: LoginRepository = null
 var _logout_session_store = null
 var _persistence: SessionPersistence = null
 var _cache_player_data_usecase: CachePlayerDataUseCase = null
+var _cache_initial_data_usecase: CacheInitialDataUseCase = null
 var _refresh_session_usecase: RefreshSessionUseCase = null
 var _profile: HomePlayerProfile = null
 var _game_mode: int = HomeGameMode.Mode.NONE
@@ -25,7 +26,8 @@ func _init(
 	session_store = null,
 	persistence: SessionPersistence = null,
 	cache_player_data_usecase: CachePlayerDataUseCase = null,
-	refresh_session_usecase: RefreshSessionUseCase = null
+	refresh_session_usecase: RefreshSessionUseCase = null,
+	cache_initial_data_usecase: CacheInitialDataUseCase = null
 ) -> void:
 	_get_current_user_usecase = get_current_user_usecase
 	_navigation = navigation
@@ -35,6 +37,7 @@ func _init(
 	_persistence = persistence
 	_cache_player_data_usecase = cache_player_data_usecase
 	_refresh_session_usecase = refresh_session_usecase
+	_cache_initial_data_usecase = cache_initial_data_usecase
 
 
 func load_initial() -> void:
@@ -141,6 +144,12 @@ func _apply_user(user: User) -> void:
 	_apply_cached_user(user)
 	# Cache local pós-carregamento: falhas nunca interrompem o fluxo online.
 	_cache_player_data(user)
+	# Mesmo arquivo dos dados iniciais: o perfil fresco entra no
+	# snapshot (preservando os demais grupos já em memória).
+	if _data_store != null:
+		_data_store.set_user(user)
+	if _cache_initial_data_usecase != null:
+		_cache_initial_data_usecase.execute()
 
 
 # Exibição sem tocar no arquivo local (seed de memória/fallback em
@@ -227,6 +236,8 @@ func logout_and_go_to_main() -> void:
 		_persistence.clear()
 	if _data_store != null:
 		_data_store.clear()
+	if _cache_initial_data_usecase != null:
+		_cache_initial_data_usecase.clear_cache()
 	_set_loading(false)
 	_navigation.go_to(AppRoutes.MAIN)
 

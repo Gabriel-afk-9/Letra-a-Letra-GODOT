@@ -38,6 +38,21 @@ func _init(
 	equipped = p_equipped
 
 
+func to_dictionary() -> Dictionary:
+	return {
+		"userId1": user_id_1,
+		"userId2": user_id_2,
+		"status": status,
+		"requestDate": request_date,
+		"friendId": friend_id,
+		"direction": direction,
+		"profile": {
+			"nickname": nickname,
+			"equipped": equipped,
+		},
+	}
+
+
 func display_name(fallback_prefix: String, fallback_id: String) -> String:
 	if not nickname.strip_edges().is_empty():
 		return nickname

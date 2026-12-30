@@ -55,3 +55,18 @@ static func from_dictionary(data: Dictionary) -> ShopOffer:
 		str(data.get("expiresAt", "")),
 		str(data.get("createdAt", ""))
 	)
+
+
+func to_dictionary() -> Dictionary:
+	return {
+		"offerId": offer_id,
+		"title": title,
+		"coinType": coin_type,
+		"price": price,
+		"rewards": rewards,
+		"repeatable": repeatable,
+		"active": active,
+		"hasExpiration": has_expiration,
+		"expiresAt": expires_at,
+		"createdAt": created_at,
+	}

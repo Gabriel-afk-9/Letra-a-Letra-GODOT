@@ -53,3 +53,18 @@ static func from_dictionary(data: Dictionary) -> InventoryItem:
 		str(data.get("expiresAt", "")),
 		str(data.get("assetPath", ""))
 	)
+
+
+func to_dictionary() -> Dictionary:
+	return {
+		"itemId": item_id,
+		"name": name,
+		"kind": kind,
+		"category": category,
+		"context": context,
+		"quantity": quantity,
+		"equipped": equipped,
+		"acquiredAt": acquired_at,
+		"expiresAt": expires_at,
+		"assetPath": asset_path,
+	}

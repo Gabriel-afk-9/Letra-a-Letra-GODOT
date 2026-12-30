@@ -12,4 +12,12 @@ static func create() -> SocialViewModel:
 		SessionStore
 	)
 
-	return SocialViewModel.new(usecase, services.initial_data_store())
+	return SocialViewModel.new(
+		usecase,
+		services.initial_data_store(),
+		CacheInitialDataUseCase.new(
+			services.initial_data_cache_repository(),
+			services.initial_data_store(),
+			SessionStore
+		)
+	)

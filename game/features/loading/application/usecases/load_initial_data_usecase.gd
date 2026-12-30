@@ -21,6 +21,8 @@ var _session_store
 var _data_store: InitialDataStore
 var _login_repository: LoginRepository = null
 var _persistence: SessionPersistence = null
+var _hydrate_usecase: HydrateInitialDataUseCase = null
+var _cache_usecase: CacheInitialDataUseCase = null
 
 
 func _init(
@@ -31,7 +33,9 @@ func _init(
 	session_store,
 	data_store: InitialDataStore,
 	login_repository: LoginRepository = null,
-	persistence: SessionPersistence = null
+	persistence: SessionPersistence = null,
+	hydrate_usecase: HydrateInitialDataUseCase = null,
+	cache_usecase: CacheInitialDataUseCase = null
 ) -> void:
 	_user_repository = user_repository
 	_shop_repository = shop_repository
@@ -41,9 +45,25 @@ func _init(
 	_data_store = data_store
 	_login_repository = login_repository
 	_persistence = persistence
+	_hydrate_usecase = hydrate_usecase
+	_cache_usecase = cache_usecase
 
 
 func execute(on_step: Callable = Callable()) -> LoadingResult:
+	# Cache primeiro: hidrata o store com o arquivo local do usuário
+	# para as telas abrirem sem esperar a rede. O que faltar (ou que
+	# estiver desatualizado) é buscado na API logo abaixo e gravado
+	# de volta no arquivo a cada grupo concluído.
+	if _hydrate_usecase != null:
+		_hydrate_usecase.execute()
+
+	if _data_store != null and _data_store.is_ready():
+		# Completo pelo cache: a atualização fica para os refresh
+		# das próprias telas (Home/Inventário/Social já atualizam ao
+		# abrir/atualizar), sem prender o usuário na tela de Loading.
+		_notify_all(on_step)
+		return LoadingResult.ok()
+
 	# Godot 4.7 exige await direto em coroutines (chamada sem await
 	# é erro de parse), por isso as 4 cargas rodam em sequência.
 	# Cada conclusão notifica o progresso; o contrato externo
@@ -86,12 +106,30 @@ func execute(on_step: Callable = Callable()) -> LoadingResult:
 		_notify(on_step, completed, GROUP_FRIENDS)
 
 	if not first_error.is_empty():
+		# Falha de conexão (status 0) ou 5xx com dados em cache
+		# (hidratados ou já buscados nesta execução) não prende o
+		# jogador: entra com o que tem. 401 é exceção — sessão
+		# expirada sempre volta ao login, cache completo ou não.
+		if _data_store != null and _data_store.is_ready() and not bool(first_error.get("unauthorized", false)):
+			return LoadingResult.ok()
 		return LoadingResult.failure(
 			str(first_error.get("group", "")),
 			str(first_error.get("error", "Falha ao carregar dados iniciais.")),
 			bool(first_error.get("unauthorized", false))
 		)
 	return LoadingResult.ok()
+
+
+func _notify_all(on_step: Callable) -> void:
+	_notify(on_step, 1, GROUP_PROFILE)
+	_notify(on_step, 2, GROUP_SHOP)
+	_notify(on_step, 3, GROUP_INVENTORY)
+	_notify(on_step, 4, GROUP_FRIENDS)
+
+
+func _persist_cache() -> void:
+	if _cache_usecase != null:
+		_cache_usecase.execute()
 
 
 func _notify(on_step: Callable, completed: int, group_name: String) -> void:
@@ -118,6 +156,7 @@ func _load_profile() -> Dictionary:
 	if _persistence != null:
 		_persistence.save(_session_store)
 	_data_store.set_user(user)
+	_persist_cache()
 	return {"ok": true}
 
 
@@ -146,6 +185,7 @@ func _load_shop() -> Dictionary:
 	if result.has("error"):
 		return _group_error(GROUP_SHOP, "Não foi possível carregar a loja.", result)
 	_data_store.set_offers(result.get("offers", []))
+	_persist_cache()
 	return {"ok": true}
 
 
@@ -154,6 +194,7 @@ func _load_inventory() -> Dictionary:
 	if result.has("error"):
 		return _group_error(GROUP_INVENTORY, "Não foi possível carregar o inventário.", result)
 	_data_store.set_inventory(result.get("items", []))
+	_persist_cache()
 	return {"ok": true}
 
 
@@ -176,6 +217,7 @@ func _load_friends() -> Dictionary:
 	_data_store.set_pending(pending_result.get("requests", []))
 	_data_store.set_sent(sent_result.get("requests", []))
 	_data_store.mark_friends_loaded()
+	_persist_cache()
 	return {"ok": true}
 
 

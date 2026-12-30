@@ -10,6 +10,7 @@ var _navigation: NavigationService
 var _session_store
 var _data_store: InitialDataStore
 var _persistence: SessionPersistence = null
+var _cache_repository: InitialDataCacheRepository = null
 var _progress: float = 0.0
 
 
@@ -18,13 +19,15 @@ func _init(
 	navigation: NavigationService,
 	session_store,
 	data_store: InitialDataStore,
-	persistence: SessionPersistence = null
+	persistence: SessionPersistence = null,
+	cache_repository: InitialDataCacheRepository = null
 ) -> void:
 	_usecase = usecase
 	_navigation = navigation
 	_session_store = session_store
 	_data_store = data_store
 	_persistence = persistence
+	_cache_repository = cache_repository
 
 
 func progress() -> float:
@@ -71,6 +74,8 @@ func _end_session() -> void:
 	_data_store.clear()
 	if _persistence != null:
 		_persistence.clear()
+	if _cache_repository != null:
+		_cache_repository.clear()
 
 
 func _on_step(completed: int, total: int, group_name: String) -> void:

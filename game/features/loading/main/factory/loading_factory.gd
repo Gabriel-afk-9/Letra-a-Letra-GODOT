@@ -12,7 +12,17 @@ static func create() -> LoadingViewModel:
 		SessionStore,
 		services.initial_data_store(),
 		RemoteLoginRepository.new(services.http_client()),
-		services.session_persistence()
+		services.session_persistence(),
+		HydrateInitialDataUseCase.new(
+			services.initial_data_cache_repository(),
+			services.initial_data_store(),
+			SessionStore
+		),
+		CacheInitialDataUseCase.new(
+			services.initial_data_cache_repository(),
+			services.initial_data_store(),
+			SessionStore
+		)
 	)
 
 	return LoadingViewModel.new(
@@ -20,5 +30,6 @@ static func create() -> LoadingViewModel:
 		services.navigation_service(),
 		SessionStore,
 		services.initial_data_store(),
-		services.session_persistence()
+		services.session_persistence(),
+		services.initial_data_cache_repository()
 	)
