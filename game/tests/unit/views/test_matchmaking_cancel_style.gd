@@ -20,3 +20,19 @@ func test_cancel_uses_disabled_style() -> void:
 	var tscn := FileAccess.get_file_as_string("res://features/matchmaking/presentation/views/matchmaking_screen.tscn")
 	assert_true(tscn.contains("disabled_button.tres"), "CancelButton should reference disabled_button.tres")
 	assert_true(tscn.contains("theme_override_styles/disabled"))
+
+func test_matchmaking_cards_do_not_show_player_stats() -> void:
+	var screen := FileAccess.get_file_as_string("res://features/matchmaking/presentation/views/matchmaking_screen.gd")
+	assert_false(screen.contains("set_stats_from_player"), "cards da espera não alimentam stats")
+	assert_false(screen.contains("current_player_stats"), "espera não busca stats do jogador local")
+
+	var usecase := FileAccess.get_file_as_string("res://features/matchmaking/application/usecases/matchmaking_usecase.gd")
+	assert_false(usecase.contains("current_player_matchmaking_player"), "usecase não monta stats para a espera")
+
+	var player := FileAccess.get_file_as_string("res://features/matchmaking/domain/models/matchmaking_player.gd")
+	assert_false(player.contains("wins"), "MatchmakingPlayer não carrega vitórias")
+	assert_false(player.contains("streak"), "MatchmakingPlayer não carrega streak")
+	assert_false(player.contains("matches"), "MatchmakingPlayer não carrega partidas")
+
+	var home := FileAccess.get_file_as_string("res://features/home/presentation/views/home_screen.gd")
+	assert_true(home.contains("set_stats_from_profile"), "stats continuam só na tela inicial")

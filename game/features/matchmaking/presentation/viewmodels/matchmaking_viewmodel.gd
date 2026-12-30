@@ -43,10 +43,6 @@ func current_player_avatar() -> Texture2D:
 	return EquippedAvatar.texture_for(assets, path)
 
 
-func current_player_stats() -> MatchmakingPlayer:
-	return _usecase.current_player_matchmaking_player()
-
-
 func opponent_avatar(event: MatchmakingFoundEvent) -> Texture2D:
 	var assets: EquippableAssetService = ServiceRegistry.avatar_assets()
 	EquippedAvatar.ensure_downloaded(assets, event.opponent.avatar_asset_path)

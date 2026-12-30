@@ -139,13 +139,6 @@ func set_stats_from_profile(profile: HomePlayerProfile) -> void:
 	set_stats_raw(profile.wins, profile.streak, profile.matches, true)
 
 
-func set_stats_from_player(player: MatchmakingPlayer) -> void:
-	if player == null:
-		set_stats_raw(0, 0, 0, false)
-		return
-	set_stats_raw(player.wins, player.streak, player.matches, player.has_stats)
-
-
 func set_power_dots(inventory: Array) -> void:
 	bottom_mode = BottomMode.POWERS
 	_apply_bottom_mode()
