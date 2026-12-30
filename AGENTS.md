@@ -6,7 +6,7 @@
 - **The Godot project root is `game/`** — open `game/project.godot` in the editor, not the repo root.
 - Tests: GUT 9.7.1 `game/addons/gut` — 467 tests 3078 asserts ~5s `godot --headless --path game -s addons/gut/gut_cmdln.gd -gdir=res://tests/unit -ginclude_subdirs -gprefix=test_ -gexit` (ou `Project > Tools > GUT > Run All`; Steam sem PATH use caminho completo `C:\Program Files (x86)\Steam\steamapps\common\Godot Engine\godot.windows.opt.tools.64.exe`). GDScript errors also surface via `F5` at runtime.
 - No linters, no CI, no package manager.
-- URLs are hardcoded in `game/core/infrastructure/environment/global_environment.gd`: `API_BASE_URL = "https://admin.letraaletradev.qzz.io/api"`, `WS_BASE_URL = "wss://admin.letraaletradev.qzz.io/api/ws/admin"`. Without a reachable backend, login/matchmaking fail.
+- URLs are hardcoded in `game/core/infrastructure/environment/global_environment.gd`: `API_BASE_URL = "https://api.letraaletradev.qzz.io/api"`, `WS_BASE_URL = "wss://api.letraaletradev.qzz.io/api/ws/game"`. Without a reachable backend, login/matchmaking fail.
 - Code comments and user-facing strings are PT-BR; identifiers are English. Keep this convention.
 
 ## Architecture
