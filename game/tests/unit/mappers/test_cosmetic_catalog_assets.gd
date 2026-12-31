@@ -80,12 +80,34 @@ func test_emote_is_reserved_not_static() -> void:
 
 func test_equipped_texture_fallbacks_per_category() -> void:
 	assert_null(CosmeticAssets.equipped_texture(null, [], "FRAME"))
-	assert_null(CosmeticAssets.equipped_texture(null, [], "CELL"))
+	assert_not_null(CosmeticAssets.equipped_texture(null, [], "CELL"), "célula sem equipado usa o default empacotado")
 	assert_null(CosmeticAssets.equipped_texture(null, [], "BOARD"))
 	assert_null(CosmeticAssets.equipped_texture(null, [], "BANNER"))
 	assert_not_null(CosmeticAssets.equipped_texture(null, [], "AVATAR"), "avatar sem equipado mantém default atual")
 	assert_null(CosmeticAssets.texture_if_present("FRAME/inexistente.webp"))
 	assert_null(CosmeticAssets.texture_if_present(""))
+
+
+func test_bundled_defaults_are_real_webp_assets() -> void:
+	for category in ["AVATAR", "CELL"]:
+		var path := EquippableAssetPaths.default_res_path(category)
+		assert_true(ResourceLoader.exists(path), "default empacotado existe: %s" % path)
+		var tex := CosmeticAssets.default_texture(category)
+		assert_not_null(tex, "default carrega textura: %s" % category)
+		if tex != null:
+			assert_true(tex.get_width() > 0 and tex.get_height() > 0, "default tem tamanho válido: %s" % category)
+	assert_eq(EquippableAssetPaths.default_res_path("BANNER"), "", "banner sem default empacotado")
+	assert_eq(EquippableAssetPaths.default_res_path("FRAME"), "", "frame sem default empacotado")
+	assert_eq(EquippableAssetPaths.default_res_path("EMOTE"), "", "emote sem default empacotado")
+
+
+func test_bundled_extra_avatar_assets_are_loadable() -> void:
+	for extra in ["AVATAR/default.webp", "AVATAR/evil.webp", "AVATAR/pie.webp"]:
+		assert_true(CosmeticAssets.has_local(extra), "extra empacotado presente: %s" % extra)
+		var tex := CosmeticAssets.texture_if_present(extra)
+		assert_not_null(tex, "extra empacotado carrega: %s" % extra)
+		if tex != null:
+			assert_true(tex.get_width() > 0 and tex.get_height() > 0, "extra tem tamanho válido: %s" % extra)
 
 
 func test_texture_for_missing_asset_returns_default_or_null() -> void:

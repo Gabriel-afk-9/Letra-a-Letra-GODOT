@@ -16,8 +16,8 @@ const LOCAL_BASE_RES := "res://assets/items/equippable"
 const LOCAL_BASE_USER := "user://assets/items/equippable"
 
 const DEFAULT_FILE_BY_CATEGORY := {
-	"AVATAR": "avatar/default.png",
-	"BANNER": "banner/default.jpg",
+	"AVATAR": "avatar/default.webp",
+	"CELL": "cell/default.webp",
 }
 
 const DEFAULT_CANDIDATES: Array = ["default.png", "default.jpg", "default.jpeg", "default.webp"]

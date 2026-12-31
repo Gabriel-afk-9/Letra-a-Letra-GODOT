@@ -631,7 +631,7 @@ func _on_my_cell_updated(asset_path: String) -> void:
 	_my_cell_path = asset_path
 	var assets: EquippableAssetService = ServiceRegistry.avatar_assets()
 	CosmeticAssets.ensure_downloaded(assets, asset_path, "CELL")
-	my_cell_changed.emit(CosmeticAssets.texture_if_present(asset_path))
+	my_cell_changed.emit(CosmeticAssets.texture_for(assets, asset_path, "CELL"))
 
 
 func _on_opponent_cell_updated(asset_path: String) -> void:
@@ -640,7 +640,7 @@ func _on_opponent_cell_updated(asset_path: String) -> void:
 	_opponent_cell_path = asset_path
 	var assets: EquippableAssetService = ServiceRegistry.avatar_assets()
 	CosmeticAssets.ensure_downloaded(assets, asset_path, "CELL")
-	opponent_cell_changed.emit(CosmeticAssets.texture_if_present(asset_path))
+	opponent_cell_changed.emit(CosmeticAssets.texture_for(assets, asset_path, "CELL"))
 
 
 func _on_my_board_updated(asset_path: String) -> void:
@@ -664,7 +664,7 @@ func _on_opponent_board_updated(asset_path: String) -> void:
 func texture_for_cosmetic(asset_path: String, category: String) -> Texture2D:
 	if asset_path.strip_edges().is_empty():
 		return null
-	if category.strip_edges().to_upper() in ["AVATAR", "BANNER"]:
+	if category.strip_edges().to_upper() in ["AVATAR", "BANNER", "CELL"]:
 		return CosmeticAssets.texture_for(ServiceRegistry.avatar_assets(), asset_path, category)
 	return CosmeticAssets.texture_if_present(asset_path)
 

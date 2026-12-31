@@ -89,5 +89,6 @@ func test_viewmodel_texture_for_cosmetic_fallbacks() -> void:
 	var vm := GameViewModel.new(_usecase, null)
 	assert_null(vm.texture_for_cosmetic("", "FRAME"))
 	assert_null(vm.texture_for_cosmetic("FRAME/inexistente.webp", "FRAME"))
-	assert_null(vm.texture_for_cosmetic("CELL/inexistente.webp", "CELL"))
 	assert_null(vm.texture_for_cosmetic("BOARD/inexistente.webp", "BOARD"))
+	assert_not_null(vm.texture_for_cosmetic("CELL/inexistente.webp", "CELL"), "célula sem asset local usa o default empacotado")
+	assert_not_null(vm.texture_for_cosmetic("AVATAR/inexistente.webp", "AVATAR"), "avatar sem asset local usa o default")

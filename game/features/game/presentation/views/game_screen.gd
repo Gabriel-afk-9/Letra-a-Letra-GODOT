@@ -155,8 +155,8 @@ func _resolve_profile_textures(my_cosmetics: Dictionary, opponent_cosmetics: Dic
 
 func _resolve_cosmetic_texture(asset_path: String, category: String, assets: EquippableAssetService) -> Texture2D:
 	if asset_path.strip_edges().is_empty():
-		return null
-	if category.to_upper() in ["AVATAR", "BANNER"]:
+		return CosmeticAssets.default_texture(category) if category.to_upper() == "CELL" else null
+	if category.to_upper() in ["AVATAR", "BANNER", "CELL"]:
 		return CosmeticAssets.texture_for(assets, asset_path, category)
 	return CosmeticAssets.texture_if_present(asset_path)
 

@@ -68,14 +68,15 @@ func test_local_paths_follow_items_structure() -> void:
 func test_default_paths_per_category() -> void:
 	assert_eq(
 		EquippableAssetPaths.default_res_path("AVATAR"),
-		"res://assets/items/equippable/avatar/default.png",
+		"res://assets/items/equippable/avatar/default.webp",
 		"default do avatar"
 	)
 	assert_eq(
-		EquippableAssetPaths.default_res_path("BANNER"),
-		"res://assets/items/equippable/banner/default.jpg",
-		"default do banner"
+		EquippableAssetPaths.default_res_path("CELL"),
+		"res://assets/items/equippable/cell/default.webp",
+		"default da célula"
 	)
+	assert_eq(EquippableAssetPaths.default_res_path("BANNER"), "", "sem default empacotado para BANNER")
 	assert_eq(EquippableAssetPaths.default_res_path("BOARD"), "", "sem default fictício para BOARD")
 
 

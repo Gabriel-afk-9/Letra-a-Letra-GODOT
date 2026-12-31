@@ -12,8 +12,8 @@ class_name CosmeticAssets
 # Contrato de fallback (único lugar que decide):
 # - sem assetPath equipado            -> null (visual atual intacto)
 # - asset ainda não baixado / falha  -> null ou default da categoria
-#   apenas para Avatar/Banner (comportamento atual preservado);
-#   Frame/Cell/Board não têm default empacotado, então null mantém
+#   apenas para Avatar/Cell (comportamento atual preservado);
+#   Banner/Frame/Board não têm default empacotado, então null mantém
 #   exatamente o visual de hoje (sem moldura, botão/tabuleiro atuais).
 # - EMOTE é reservado ao futuro (animação de vitória): aqui ele só
 #   resolve caminho/cache/download; nenhuma reprodução é feita.
@@ -56,7 +56,7 @@ static func local_texture(asset_path: String) -> Texture2D:
 
 
 # Textura exibível agora: local quando presente; senão o default
-# empacotado da categoria (Avatar/Banner) ou null (Frame/Cell/Board).
+# empacotado da categoria (Avatar/Cell) ou null (Banner/Frame/Board).
 static func texture_for(service: EquippableAssetService, asset_path: String, category_hint: String = "") -> Texture2D:
 	var clean := asset_path.strip_edges()
 	if clean.is_empty():
@@ -75,7 +75,7 @@ static func texture_for(service: EquippableAssetService, asset_path: String, cat
 
 
 # Só o asset, sem default: null enquanto não estiver no dispositivo.
-# Usado por Frame/Cell/Board, cuja ausência deve preservar o visual
+# Usado por Frame/Board, cuja ausência deve preservar o visual
 # atual em vez de desenhar uma imagem substituta.
 static func texture_if_present(asset_path: String) -> Texture2D:
 	return local_texture(asset_path)
@@ -132,14 +132,14 @@ static func ensure_downloaded(service: EquippableAssetService, asset_path: Strin
 
 # Textura exibível de um dicionário de cosméticos equipados para a
 # categoria pedida. None quando nada equipado (fallback do chamador),
-# exceto Avatar, cujo default atual é mantido por padrão.
+# exceto Avatar/Cell, cujo default empacotado é mantido por padrão.
 static func equipped_texture(service: EquippableAssetService, cosmetics: Array, category: String) -> Texture2D:
 	var path := CosmeticCatalog.asset_path(cosmetics, category)
 	if path.is_empty():
-		if category.strip_edges().to_upper() == CATEGORY_AVATAR:
+		if category.strip_edges().to_upper() in [CATEGORY_AVATAR, CATEGORY_CELL]:
 			return default_texture(category)
 		return null
-	if category.strip_edges().to_upper() == CATEGORY_AVATAR:
+	if category.strip_edges().to_upper() in [CATEGORY_AVATAR, CATEGORY_CELL]:
 		return texture_for(service, path, category)
 	if category.strip_edges().to_upper() == CATEGORY_EMOTE:
 		return local_texture(path)
