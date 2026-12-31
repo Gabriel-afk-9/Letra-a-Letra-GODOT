@@ -38,6 +38,28 @@ func setup(pos: Vector2i, initial_size: Vector2 = Vector2(30, 30)) -> void:
 	add_theme_font_size_override("font_size", 12)
 
 
+# Fundo cosmético puramente decorativo (cosmético CELL equipado):
+# camada atrás de tudo, ignorando cliques. Nunca toca texto, cores de
+# estado ou animações; textura nula mantém exatamente o visual atual.
+func set_cosmetic_background(tex: Texture2D) -> void:
+	var bg := get_node_or_null("CosmeticBackground") as TextureRect
+	if bg == null:
+		return
+	if tex != null:
+		bg.texture = tex
+		bg.visible = true
+	else:
+		bg.texture = null
+		bg.visible = false
+
+
+func get_cosmetic_background() -> Texture2D:
+	var bg := get_node_or_null("CosmeticBackground") as TextureRect
+	if bg == null:
+		return null
+	return bg.texture
+
+
 func apply_state(state: String, letter: String, block_colors: Array = [], cell_size_for_block: float = -1.0) -> void:
 	text = letter
 	_clear_all_layers()
@@ -307,6 +329,8 @@ func _update_block_bar(colors: Array, cell_w: float) -> void:
 
 
 func _clear_all_layers() -> void:
+	# CosmeticBackground é decorativo e independente do estado: nunca
+	# é limpo aqui (só some quando set_cosmetic_background(null)).
 	for layer_name in ["TrapIcon", "BlockBar", "DiagonalSplit", "InnerBorder"]:
 		var layer := get_node_or_null(layer_name) as Control
 		if layer == null:

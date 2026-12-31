@@ -42,6 +42,37 @@ func get_cell(pos: Vector2i) -> CellView:
 	return _cell_views.get(pos) as CellView
 
 
+# Fundo cosmético do tabuleiro (cosmético BOARD equipado): camada
+# decorativa atrás da grade, independente das células. Textura nula
+# mantém exatamente o fundo atual do painel.
+func set_cosmetic_background(tex: Texture2D) -> void:
+	var bg := get_node_or_null("BoardCosmeticBackground") as TextureRect
+	if bg == null:
+		return
+	if tex != null:
+		bg.texture = tex
+		bg.visible = true
+	else:
+		bg.texture = null
+		bg.visible = false
+
+
+func get_cosmetic_background() -> Texture2D:
+	var bg := get_node_or_null("BoardCosmeticBackground") as TextureRect
+	if bg == null:
+		return null
+	return bg.texture
+
+
+# Fundo cosmético das células (cosmético CELL equipado), aplicado a
+# todas elas. Independente do fundo do tabuleiro.
+func set_cell_cosmetic_background(tex: Texture2D) -> void:
+	for pos in _cell_views:
+		var cv: CellView = _cell_views[pos]
+		if cv != null:
+			cv.set_cosmetic_background(tex)
+
+
 func get_all_cells() -> Dictionary:
 	return _cell_views
 

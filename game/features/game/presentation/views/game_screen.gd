@@ -37,6 +37,14 @@ var _my_nickname := ""
 var _opponent_nickname := ""
 var _my_avatar_texture: Texture2D = null
 var _opponent_avatar_texture: Texture2D = null
+var _my_frame_texture: Texture2D = null
+var _opponent_frame_texture: Texture2D = null
+var _my_banner_texture: Texture2D = null
+var _opponent_banner_texture: Texture2D = null
+var _my_cell_texture: Texture2D = null
+var _my_cell_path: String = ""
+var _my_board_texture: Texture2D = null
+var _my_board_path: String = ""
 var _cached_is_my_turn: bool = false
 var _cached_seconds_remaining: float = 0.0
 var _my_inventory_cache: Array = []
@@ -102,7 +110,7 @@ func _apply_board_90_percent() -> void:
 	words_container_view.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	board_view.apply_responsive(layout_w, cell, font_sz)
 
-func setup(view_model: GameViewModel, game_id: String, opponent_id: String, me_nickname: String, opponent_nickname: String, my_avatar: String = "", opponent_avatar: String = "") -> void:
+func setup(view_model: GameViewModel, game_id: String, opponent_id: String, me_nickname: String, opponent_nickname: String, my_avatar: String = "", opponent_avatar: String = "", my_cosmetics: Dictionary = {}, opponent_cosmetics: Dictionary = {}) -> void:
 	_view_model = view_model
 	_my_nickname = me_nickname
 	_opponent_nickname = opponent_nickname
@@ -111,11 +119,70 @@ func setup(view_model: GameViewModel, game_id: String, opponent_id: String, me_n
 	EquippedAvatar.ensure_downloaded(assets, opponent_avatar)
 	_my_avatar_texture = EquippedAvatar.texture_for(assets, my_avatar) if not my_avatar.is_empty() else null
 	_opponent_avatar_texture = EquippedAvatar.texture_for(assets, opponent_avatar) if not opponent_avatar.is_empty() else null
+	_resolve_profile_textures(my_cosmetics, opponent_cosmetics, assets)
 	if is_instance_valid(player_info_bar):
 		player_info_bar.setup_players(me_nickname, opponent_nickname, _my_avatar_texture, _opponent_avatar_texture)
+	_apply_board_cosmetics()
 	_build_board_buttons()
 	_connect_view_model()
-	_view_model.start(game_id, opponent_id, my_avatar, opponent_avatar)
+	_connect_asset_ready(assets)
+	if not my_cosmetics.is_empty() or not opponent_cosmetics.is_empty():
+		_view_model.start_with_cosmetics(game_id, opponent_id, _merged_profile(my_cosmetics, my_avatar), _merged_profile(opponent_cosmetics, opponent_avatar))
+	else:
+		_view_model.start(game_id, opponent_id, my_avatar, opponent_avatar)
+
+
+func _merged_profile(profile: Dictionary, avatar_path: String) -> Dictionary:
+	var merged: Dictionary = profile.duplicate()
+	if not avatar_path.strip_edges().is_empty() and str(merged.get("AVATAR", "")).strip_edges().is_empty():
+		merged["AVATAR"] = avatar_path
+	return merged
+
+
+func _resolve_profile_textures(my_cosmetics: Dictionary, opponent_cosmetics: Dictionary, assets: EquippableAssetService) -> void:
+	_my_frame_texture = _resolve_cosmetic_texture(str(my_cosmetics.get("FRAME", "")), "FRAME", assets)
+	_opponent_frame_texture = _resolve_cosmetic_texture(str(opponent_cosmetics.get("FRAME", "")), "FRAME", assets)
+	_my_banner_texture = _resolve_cosmetic_texture(str(my_cosmetics.get("BANNER", "")), "BANNER", assets)
+	_opponent_banner_texture = _resolve_cosmetic_texture(str(opponent_cosmetics.get("BANNER", "")), "BANNER", assets)
+	_my_cell_path = str(my_cosmetics.get("CELL", "")).strip_edges()
+	_my_board_path = str(my_cosmetics.get("BOARD", "")).strip_edges()
+	_my_cell_texture = _resolve_cosmetic_texture(_my_cell_path, "CELL", assets)
+	_my_board_texture = _resolve_cosmetic_texture(_my_board_path, "BOARD", assets)
+	for category_path in [str(my_cosmetics.get("FRAME", "")), str(my_cosmetics.get("BANNER", "")), str(my_cosmetics.get("CELL", "")), str(my_cosmetics.get("BOARD", "")), str(opponent_cosmetics.get("FRAME", "")), str(opponent_cosmetics.get("BANNER", "")), str(opponent_cosmetics.get("CELL", "")), str(opponent_cosmetics.get("BOARD", ""))]:
+		if not category_path.strip_edges().is_empty():
+			CosmeticAssets.ensure_downloaded(assets, category_path)
+
+
+func _resolve_cosmetic_texture(asset_path: String, category: String, assets: EquippableAssetService) -> Texture2D:
+	if asset_path.strip_edges().is_empty():
+		return null
+	if category.to_upper() in ["AVATAR", "BANNER"]:
+		return CosmeticAssets.texture_for(assets, asset_path, category)
+	return CosmeticAssets.texture_if_present(asset_path)
+
+
+func _apply_board_cosmetics() -> void:
+	if not is_instance_valid(board_view):
+		return
+	board_view.set_cell_cosmetic_background(_my_cell_texture)
+	board_view.set_cosmetic_background(_my_board_texture)
+
+
+func _connect_asset_ready(assets: EquippableAssetService) -> void:
+	if assets == null or assets.asset_ready.is_connected(_on_cosmetic_asset_ready):
+		return
+	assets.asset_ready.connect(_on_cosmetic_asset_ready)
+
+
+func _on_cosmetic_asset_ready(item_id: String) -> void:
+	if item_id == _my_cell_path and not _my_cell_path.is_empty():
+		_my_cell_texture = CosmeticAssets.texture_if_present(item_id)
+		if is_instance_valid(board_view):
+			board_view.set_cell_cosmetic_background(_my_cell_texture)
+	if item_id == _my_board_path and not _my_board_path.is_empty():
+		_my_board_texture = CosmeticAssets.texture_if_present(item_id)
+		if is_instance_valid(board_view):
+			board_view.set_cosmetic_background(_my_board_texture)
 
 func _connect_view_model() -> void:
 	_view_model.board_changed.connect(_on_board_changed)
@@ -124,6 +191,14 @@ func _connect_view_model() -> void:
 	_view_model.opponent_inventory_changed.connect(_on_opponent_inventory_changed)
 	_view_model.my_avatar_changed.connect(_on_my_avatar_changed)
 	_view_model.opponent_avatar_changed.connect(_on_opponent_avatar_changed)
+	_view_model.my_frame_changed.connect(_on_my_frame_changed)
+	_view_model.opponent_frame_changed.connect(_on_opponent_frame_changed)
+	_view_model.my_banner_changed.connect(_on_my_banner_changed)
+	_view_model.opponent_banner_changed.connect(_on_opponent_banner_changed)
+	_view_model.my_cell_changed.connect(_on_my_cell_changed)
+	_view_model.opponent_cell_changed.connect(_on_opponent_cell_changed)
+	_view_model.my_board_changed.connect(_on_my_board_changed)
+	_view_model.opponent_board_changed.connect(_on_my_board_changed)
 	_view_model.power_granted.connect(_on_power_granted)
 	_view_model.turn_state_changed.connect(_on_turn_state_changed)
 	_view_model.turn_timer_updated.connect(_on_turn_timer_updated)
@@ -255,6 +330,50 @@ func _on_opponent_avatar_changed(texture: Texture2D) -> void:
 	_opponent_avatar_texture = texture
 	if is_instance_valid(player_info_bar):
 		player_info_bar.set_opponent_avatar(texture)
+
+
+func _on_my_frame_changed(texture: Texture2D) -> void:
+	_my_frame_texture = texture
+	if is_instance_valid(player_info_bar):
+		player_info_bar.set_my_frame(texture)
+
+
+func _on_opponent_frame_changed(texture: Texture2D) -> void:
+	_opponent_frame_texture = texture
+	if is_instance_valid(player_info_bar):
+		player_info_bar.set_opponent_frame(texture)
+
+
+func _on_my_banner_changed(texture: Texture2D) -> void:
+	_my_banner_texture = texture
+	if is_instance_valid(player_info_bar):
+		player_info_bar.set_my_banner(texture)
+
+
+func _on_opponent_banner_changed(texture: Texture2D) -> void:
+	_opponent_banner_texture = texture
+	if is_instance_valid(player_info_bar):
+		player_info_bar.set_opponent_banner(texture)
+
+
+func _on_my_cell_changed(texture: Texture2D) -> void:
+	_my_cell_texture = texture
+	if is_instance_valid(board_view):
+		board_view.set_cell_cosmetic_background(texture)
+
+
+func _on_opponent_cell_changed(_texture: Texture2D) -> void:
+	pass
+
+
+func _on_my_board_changed(texture: Texture2D) -> void:
+	_my_board_texture = texture
+	if is_instance_valid(board_view):
+		board_view.set_cosmetic_background(texture)
+
+
+func _on_opponent_board_changed(_texture: Texture2D) -> void:
+	pass
 
 func _on_defense_pulse_changed(pulse_ids: Array) -> void:
 	if is_instance_valid(_inventory_panel):

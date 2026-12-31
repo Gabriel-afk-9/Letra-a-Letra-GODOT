@@ -50,6 +50,8 @@ func _on_opponent_found(event: MatchmakingFoundEvent) -> void:
 		event.opponent.nickname,
 		_view_model.opponent_avatar(event)
 	)
+	opponent_player_card.set_frame_texture(_view_model.opponent_frame(event))
+	opponent_player_card.set_banner_texture(_view_model.opponent_banner(event))
 
 
 func _on_error_changed(message: String) -> void:
@@ -106,6 +108,8 @@ func _update_local_player() -> void:
 		_view_model.current_player_nickname(),
 		_view_model.current_player_avatar()
 	)
+	my_player_card.set_frame_texture(_view_model.current_player_frame())
+	my_player_card.set_banner_texture(_view_model.current_player_banner())
 
 
 func _on_cancel_button_pressed() -> void:

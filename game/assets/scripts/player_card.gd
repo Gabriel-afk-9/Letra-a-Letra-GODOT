@@ -16,12 +16,12 @@ enum BottomMode { NONE, STATS, POWERS }
 
 @export var bottom_mode: BottomMode = BottomMode.NONE
 
-@onready var avatar_frame: PanelContainer = %AvatarFrame
-@onready var avatar: TextureRect = %AvatarTexture
+@onready var avatar_frame: PlayerProfile = %AvatarFrame
+@onready var avatar: TextureRect = get_node_or_null("MarginContainer/CardVBox/TopRow/AvatarFrame/FrameBox/AvatarTexture") as TextureRect
 @onready var spinner: Spinner = %Spinner
 @onready var nickname: Label = %NicknameLabel
 @onready var name_background: PanelContainer = get_node_or_null("MarginContainer/CardVBox/TopRow/RightVBox/NameBackground") as PanelContainer
-@onready var frame_texture: TextureRect = get_node_or_null("MarginContainer/CardVBox/TopRow/AvatarFrame/FrameTexture") as TextureRect
+@onready var frame_texture: TextureRect = get_node_or_null("MarginContainer/CardVBox/TopRow/AvatarFrame/FrameBox/FrameTexture") as TextureRect
 @onready var banner_texture: TextureRect = get_node_or_null("BannerTexture") as TextureRect
 
 var _current_state: CardState = CardState.CLEAR
@@ -57,6 +57,8 @@ var _base_panel_style: StyleBoxFlat = null
 
 func _ready() -> void:
 	_collect_power_dots()
+	if local_avatar_style != null and is_instance_valid(avatar_frame):
+		avatar_frame.set_frame_stylebox(local_avatar_style)
 	_apply_bottom_mode()
 	if _compact:
 		_apply_compact()
@@ -209,7 +211,7 @@ func _apply_style(
 		_base_panel_style = card_style
 		add_theme_stylebox_override("panel", card_style)
 	if avatar_style and is_instance_valid(avatar_frame):
-		avatar_frame.add_theme_stylebox_override("panel", avatar_style)
+		avatar_frame.set_frame_stylebox(avatar_style)
 	_update_name_pill_style()
 	if _is_active:
 		_start_active_pulse()
@@ -305,6 +307,9 @@ func _apply_compact() -> void:
 	var av: TextureRect = get_node_or_null("%AvatarTexture") as TextureRect
 	if av:
 		av.custom_minimum_size = Vector2(60, 60)
+	var pf: PlayerProfile = get_node_or_null("%AvatarFrame") as PlayerProfile
+	if pf:
+		pf.custom_minimum_size = Vector2(60, 60)
 	var sp = get_node_or_null("%Spinner")
 	if sp is Control:
 		(sp as Control).custom_minimum_size = Vector2(60, 60)
@@ -335,6 +340,9 @@ func _clear_compact() -> void:
 	var av2: TextureRect = get_node_or_null("%AvatarTexture") as TextureRect
 	if av2:
 		av2.custom_minimum_size = Vector2(70, 70)
+	var pf2: PlayerProfile = get_node_or_null("%AvatarFrame") as PlayerProfile
+	if pf2:
+		pf2.custom_minimum_size = Vector2(70, 70)
 	var sp2 = get_node_or_null("%Spinner")
 	if sp2 is Control:
 		(sp2 as Control).custom_minimum_size = Vector2(70, 70)
@@ -375,6 +383,13 @@ func set_frame_texture(tex: Texture2D) -> void:
 
 
 func set_banner_texture(tex: Texture2D) -> void:
+	if is_instance_valid(banner_texture):
+		if tex != null:
+			banner_texture.texture = tex
+			banner_texture.visible = true
+		else:
+			banner_texture.texture = null
+			banner_texture.visible = false
 	if tex:
 		add_theme_stylebox_override("panel", null)
 	else:

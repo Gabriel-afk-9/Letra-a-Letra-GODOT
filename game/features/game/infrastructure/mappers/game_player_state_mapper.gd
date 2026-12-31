@@ -40,10 +40,16 @@ static func to_domain(data: Dictionary) -> GamePlayerState:
 
 	var raw_cosmetics = data.get("cosmeticsEquipped", [])
 	var cosmetics: Array = raw_cosmetics if raw_cosmetics is Array else []
+	var profile := CosmeticCatalog.profile_from(cosmetics)
 
 	return GamePlayerState.new(
 		parsed_id,
 		parsed_inventory,
 		parsed_effects,
-		EquippedAvatar.avatar_asset_path(cosmetics)
+		str(profile.get(CosmeticCatalog.CATEGORY_AVATAR, "")),
+		str(profile.get(CosmeticCatalog.CATEGORY_FRAME, "")),
+		str(profile.get(CosmeticCatalog.CATEGORY_BANNER, "")),
+		str(profile.get(CosmeticCatalog.CATEGORY_CELL, "")),
+		str(profile.get(CosmeticCatalog.CATEGORY_BOARD, "")),
+		str(profile.get(CosmeticCatalog.CATEGORY_EMOTE, ""))
 	)

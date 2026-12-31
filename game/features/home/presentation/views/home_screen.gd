@@ -222,17 +222,45 @@ func _apply_cosmetics(profile: HomePlayerProfile) -> void:
 	var tex := _resolve_avatar_texture(profile)
 	if tex != null:
 		home_player_card.set_avatar_texture(tex)
-	var frame_name := profile.equipped_frame.to_lower()
-	if FRAME_COSMETICS.has(frame_name):
-		home_player_card.set_frame_texture(FRAME_COSMETICS[frame_name])
+	var assets := _cosmetic_assets()
+	# Frame/banner reais (assetPath do inventário) têm precedência;
+	# os dicionários mock legados só servem de fallback por nome.
+	var frame_tex := _resolve_equipped_texture("FRAME")
+	if frame_tex == null and FRAME_COSMETICS.has(profile.equipped_frame.to_lower()):
+		frame_tex = FRAME_COSMETICS[profile.equipped_frame.to_lower()]
+	home_player_card.set_frame_texture(frame_tex)
+	var banner_tex := _resolve_equipped_texture("BANNER")
+	if banner_tex != null:
+		home_player_card.set_banner_texture(banner_tex)
 	else:
-		home_player_card.set_frame_texture(null)
-	var banner_name := profile.equipped_banner.to_lower()
-	if BANNER_COSMETICS.has(banner_name):
-		home_player_card.set_banner_texture(BANNER_COSMETICS[banner_name])
-	else:
-		home_player_card.set_banner_texture(null)
-		_apply_card_background(profile.has_banner)
+		var banner_name := profile.equipped_banner.to_lower()
+		if BANNER_COSMETICS.has(banner_name):
+			home_player_card.set_banner_texture(BANNER_COSMETICS[banner_name])
+		else:
+			home_player_card.set_banner_texture(null)
+			_apply_card_background(profile.has_banner)
+	# Baixa sob demanda o que estiver equipado mas ainda não local.
+	for category in ["AVATAR", "FRAME", "BANNER"]:
+		var item := _equipped_cosmetic_item(category)
+		if item != null and assets != null:
+			CosmeticAssets.ensure_downloaded(assets, item.asset_path, category)
+
+
+func _cosmetic_assets() -> EquippableAssetService:
+	return ServiceRegistry.avatar_assets()
+
+
+func _equipped_cosmetic_item(category: String) -> InventoryItem:
+	if _view_model != null:
+		return _view_model.equipped_cosmetic_item(category)
+	return null
+
+
+func _resolve_equipped_texture(category: String) -> Texture2D:
+	var item := _equipped_cosmetic_item(category)
+	if item == null:
+		return null
+	return CosmeticAssets.texture_if_present(item.asset_path)
 
 
 func _resolve_avatar_texture(profile: HomePlayerProfile) -> Texture2D:

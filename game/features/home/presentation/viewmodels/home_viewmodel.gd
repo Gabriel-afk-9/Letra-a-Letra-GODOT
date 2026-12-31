@@ -173,6 +173,13 @@ func profile() -> HomePlayerProfile:
 # Avatar equipado real (com assetPath), vindo do inventário
 # pré-carregado. Null quando nada está equipado.
 func equipped_avatar_item() -> InventoryItem:
+	return equipped_cosmetic_item("AVATAR")
+
+
+# Cosmético equipado real de qualquer categoria (inventário
+# pré-carregado). Null quando nada está equipado na categoria.
+func equipped_cosmetic_item(category: String) -> InventoryItem:
+	var want := category.strip_edges().to_upper()
 	if _data_store == null or not _data_store.is_inventory_loaded():
 		return null
 	for item_variant in _data_store.get_inventory():
@@ -181,7 +188,7 @@ func equipped_avatar_item() -> InventoryItem:
 			continue
 		if not EquippableAssetPaths.is_equippable(item):
 			continue
-		if item.category.strip_edges().to_upper() != "AVATAR":
+		if item.category.strip_edges().to_upper() != want:
 			continue
 		if item.equipped:
 			return item

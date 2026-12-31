@@ -14,6 +14,7 @@ const CARD_BLUE := Color(0.105882354, 0.6156863, 0.87058824)
 const CARD_GREEN := Color(0.23, 0.62, 0.32)
 
 const ART_REFRESH := preload("res://assets/images/icons/refresh.png")
+const PLAYER_PROFILE_SCENE := preload("res://assets/components/player_profile/player_profile.tscn")
 
 @onready var _feedback_label: Label = $Center/VBox/FeedbackLabel
 @onready var _tab_buttons: Array = [
@@ -275,9 +276,9 @@ func _apply_row_lock(row: Node, locked: bool) -> void:
 
 func _make_friend_row(friendship: Friendship) -> PanelContainer:
 	var other := friendship.other_id(_view_model.my_id())
-	var card := _player_card_base(friendship.equipped_art("BANNER"))
+	var card := _player_card_base(_friendship_banner(friendship))
 	var box := _player_row_hbox(card)
-	box.add_child(_make_avatar_frame(64, _friendship_avatar(friendship), friendship.equipped_art("FRAME")))
+	box.add_child(_make_avatar_frame(64, _friendship_avatar(friendship), _friendship_frame(friendship)))
 	var info := _make_info(
 		friendship.display_name("Amigo", other),
 		"desde " + friendship.date_short()
@@ -291,9 +292,9 @@ func _make_friend_row(friendship: Friendship) -> PanelContainer:
 
 func _make_pending_row(friendship: Friendship) -> PanelContainer:
 	var sender := friendship.other_id(_view_model.my_id())
-	var card := _player_card_base(friendship.equipped_art("BANNER"))
+	var card := _player_card_base(_friendship_banner(friendship))
 	var box := _player_row_hbox(card)
-	box.add_child(_make_avatar_frame(64, _friendship_avatar(friendship), friendship.equipped_art("FRAME")))
+	box.add_child(_make_avatar_frame(64, _friendship_avatar(friendship), _friendship_frame(friendship)))
 	var info := _make_info(
 		friendship.display_name("Jogador", sender),
 		"quer ser seu amigo"
@@ -310,9 +311,9 @@ func _make_pending_row(friendship: Friendship) -> PanelContainer:
 
 func _make_sent_row(friendship: Friendship) -> PanelContainer:
 	var target := friendship.other_id(_view_model.my_id())
-	var card := _player_card_base(friendship.equipped_art("BANNER"))
+	var card := _player_card_base(_friendship_banner(friendship))
 	var box := _player_row_hbox(card)
-	box.add_child(_make_avatar_frame(64, _friendship_avatar(friendship), friendship.equipped_art("FRAME")))
+	box.add_child(_make_avatar_frame(64, _friendship_avatar(friendship), _friendship_frame(friendship)))
 	var info := _make_info(
 		friendship.display_name("Jogador", target),
 		"aguardando resposta"
@@ -356,10 +357,36 @@ func _make_user_card(user: User) -> PanelContainer:
 
 
 func _friendship_avatar(friendship: Friendship) -> Texture2D:
+	var path := CosmeticCatalog.asset_path(friendship.equipped, "AVATAR")
+	if not path.is_empty():
+		CosmeticAssets.ensure_downloaded(ServiceRegistry.avatar_assets(), path, "AVATAR")
+		var real := CosmeticAssets.local_texture(path)
+		if real != null:
+			return real
 	var avatar := friendship.equipped_art("AVATAR")
 	if avatar != null:
 		return avatar
 	return CosmeticArt.FALLBACK_AVATAR
+
+
+func _friendship_frame(friendship: Friendship) -> Texture2D:
+	var path := CosmeticCatalog.asset_path(friendship.equipped, "FRAME")
+	if not path.is_empty():
+		CosmeticAssets.ensure_downloaded(ServiceRegistry.avatar_assets(), path, "FRAME")
+		var real := CosmeticAssets.local_texture(path)
+		if real != null:
+			return real
+	return friendship.equipped_art("FRAME")
+
+
+func _friendship_banner(friendship: Friendship) -> Texture2D:
+	var path := CosmeticCatalog.asset_path(friendship.equipped, "BANNER")
+	if not path.is_empty():
+		CosmeticAssets.ensure_downloaded(ServiceRegistry.avatar_assets(), path, "BANNER")
+		var real := CosmeticAssets.local_texture(path)
+		if real != null:
+			return real
+	return friendship.equipped_art("BANNER")
 
 
 func _player_card_base(banner: Texture2D) -> PanelContainer:
@@ -410,10 +437,9 @@ func _player_row_hbox(card: PanelContainer) -> HBoxContainer:
 	return box
 
 
-func _make_avatar_frame(pixel_size: int, avatar: Texture2D, frame: Texture2D) -> PanelContainer:
-	var frame_box := PanelContainer.new()
-	frame_box.custom_minimum_size = Vector2(pixel_size, pixel_size)
-	frame_box.clip_contents = true
+func _make_avatar_frame(pixel_size: int, avatar: Texture2D, frame: Texture2D) -> Control:
+	var profile := PLAYER_PROFILE_SCENE.instantiate() as PlayerProfile
+	profile.custom_minimum_size = Vector2(pixel_size, pixel_size)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color.WHITE
 	sb.draw_center = false
@@ -426,23 +452,10 @@ func _make_avatar_frame(pixel_size: int, avatar: Texture2D, frame: Texture2D) ->
 	sb.corner_radius_top_right = 10
 	sb.corner_radius_bottom_right = 10
 	sb.corner_radius_bottom_left = 10
-	frame_box.add_theme_stylebox_override("panel", sb)
-	var avatar_rect := TextureRect.new()
-	avatar_rect.texture = avatar
-	avatar_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	avatar_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	avatar_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	avatar_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-	frame_box.add_child(avatar_rect)
-	if frame != null:
-		var frame_rect := TextureRect.new()
-		frame_rect.texture = frame
-		frame_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		frame_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		frame_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		frame_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-		frame_box.add_child(frame_rect)
-	return frame_box
+	profile.set_frame_stylebox(sb)
+	profile.set_avatar_minimum_size(Vector2(pixel_size, pixel_size))
+	profile.apply_profile(avatar, frame, null)
+	return profile
 
 
 func _card_nickname(text: String, font_size: int, centered: bool) -> Label:

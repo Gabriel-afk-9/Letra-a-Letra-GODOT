@@ -20,13 +20,19 @@ static func to_domain(
 
 	var cosmetics_variant = data.get("cosmeticsEquipped", [])
 	var cosmetics: Array = cosmetics_variant if cosmetics_variant is Array else []
-	var avatar_path := EquippedAvatar.avatar_asset_path(cosmetics)
+	var profile := CosmeticCatalog.profile_from(cosmetics)
 
+	var avatar_path := str(profile.get(CosmeticCatalog.CATEGORY_AVATAR, ""))
 	if avatar_path.is_empty():
 		avatar_path = str(data.get("avatar_asset_path", "")).strip_edges()
 
 	return MatchmakingPlayer.new(
 		player_id,
 		player_nickname,
-		avatar_path
+		avatar_path,
+		str(profile.get(CosmeticCatalog.CATEGORY_FRAME, "")),
+		str(profile.get(CosmeticCatalog.CATEGORY_BANNER, "")),
+		str(profile.get(CosmeticCatalog.CATEGORY_CELL, "")),
+		str(profile.get(CosmeticCatalog.CATEGORY_BOARD, "")),
+		str(profile.get(CosmeticCatalog.CATEGORY_EMOTE, ""))
 	)

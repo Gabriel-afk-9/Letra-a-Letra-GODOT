@@ -17,6 +17,10 @@ var _my_nickname: String = ""
 var _opponent_nickname: String = ""
 var _my_avatar: Texture2D = null
 var _opponent_avatar: Texture2D = null
+var _my_frame: Texture2D = null
+var _opponent_frame: Texture2D = null
+var _my_banner: Texture2D = null
+var _opponent_banner: Texture2D = null
 var _is_my_turn: bool = false
 var _seconds_remaining: float = 30.0
 var _my_inventory: Array = []
@@ -55,6 +59,30 @@ func set_opponent_avatar(texture: Texture2D) -> void:
 		opponent_player_card.set_avatar_texture(texture)
 
 
+func set_my_frame(texture: Texture2D) -> void:
+	_my_frame = texture
+	if is_instance_valid(my_player_card):
+		my_player_card.set_frame_texture(texture)
+
+
+func set_opponent_frame(texture: Texture2D) -> void:
+	_opponent_frame = texture
+	if is_instance_valid(opponent_player_card):
+		opponent_player_card.set_frame_texture(texture)
+
+
+func set_my_banner(texture: Texture2D) -> void:
+	_my_banner = texture
+	if is_instance_valid(my_player_card):
+		my_player_card.set_banner_texture(texture)
+
+
+func set_opponent_banner(texture: Texture2D) -> void:
+	_opponent_banner = texture
+	if is_instance_valid(opponent_player_card):
+		opponent_player_card.set_banner_texture(texture)
+
+
 func set_turn(is_my_turn: bool) -> void:
 	var changed := _is_my_turn != is_my_turn
 	_is_my_turn = is_my_turn
@@ -84,9 +112,13 @@ func set_opponent_inventory(inventory: Array) -> void:
 func _update_player_cards() -> void:
 	if is_instance_valid(my_player_card):
 		my_player_card.show_local(_my_nickname, _my_avatar)
+		my_player_card.set_frame_texture(_my_frame)
+		my_player_card.set_banner_texture(_my_banner)
 		my_player_card.set_power_dots(_my_inventory)
 	if is_instance_valid(opponent_player_card):
 		opponent_player_card.show_opponent(_opponent_nickname, _opponent_avatar)
+		opponent_player_card.set_frame_texture(_opponent_frame)
+		opponent_player_card.set_banner_texture(_opponent_banner)
 		opponent_player_card.set_power_dots(_opponent_inventory)
 
 

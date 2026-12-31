@@ -32,6 +32,14 @@ signal my_inventory_changed(inventory: Array)
 signal opponent_inventory_changed(inventory: Array)
 signal my_avatar_changed(texture: Texture2D)
 signal opponent_avatar_changed(texture: Texture2D)
+signal my_frame_changed(texture: Texture2D)
+signal opponent_frame_changed(texture: Texture2D)
+signal my_banner_changed(texture: Texture2D)
+signal opponent_banner_changed(texture: Texture2D)
+signal my_cell_changed(texture: Texture2D)
+signal opponent_cell_changed(texture: Texture2D)
+signal my_board_changed(texture: Texture2D)
+signal opponent_board_changed(texture: Texture2D)
 signal power_granted(power: GamePower)
 signal turn_state_changed(is_my_turn: bool)
 signal turn_timer_updated(seconds_remaining: float)
@@ -75,6 +83,14 @@ var _is_game_over: bool = false
 var _opponent_id: String = ""
 var _my_avatar_path: String = ""
 var _opponent_avatar_path: String = ""
+var _my_frame_path: String = ""
+var _opponent_frame_path: String = ""
+var _my_banner_path: String = ""
+var _opponent_banner_path: String = ""
+var _my_cell_path: String = ""
+var _opponent_cell_path: String = ""
+var _my_board_path: String = ""
+var _opponent_board_path: String = ""
 var _block_click_history: Dictionary = {}
 var _pending_block_actor: String = ""
 var _pending_block_pos := Vector2i(-1, -1)
@@ -96,6 +112,14 @@ func _init(usecase: GameUseCase, navigation: NavigationService) -> void:
 	_usecase.opponent_inventory_updated.connect(_on_opponent_inventory_updated)
 	_usecase.my_avatar_updated.connect(_on_my_avatar_updated)
 	_usecase.opponent_avatar_updated.connect(_on_opponent_avatar_updated)
+	_usecase.my_frame_updated.connect(_on_my_frame_updated)
+	_usecase.opponent_frame_updated.connect(_on_opponent_frame_updated)
+	_usecase.my_banner_updated.connect(_on_my_banner_updated)
+	_usecase.opponent_banner_updated.connect(_on_opponent_banner_updated)
+	_usecase.my_cell_updated.connect(_on_my_cell_updated)
+	_usecase.opponent_cell_updated.connect(_on_opponent_cell_updated)
+	_usecase.my_board_updated.connect(_on_my_board_updated)
+	_usecase.opponent_board_updated.connect(_on_opponent_board_updated)
 	_usecase.power_granted.connect(_on_power_granted)
 	_usecase.turn_changed.connect(_on_turn_changed)
 	_usecase.my_cell_revealed.connect(_on_my_cell_revealed)
@@ -552,8 +576,8 @@ func _on_my_avatar_updated(avatar_asset_path: String) -> void:
 		return
 	_my_avatar_path = avatar_asset_path
 	var assets: EquippableAssetService = ServiceRegistry.avatar_assets()
-	EquippedAvatar.ensure_downloaded(assets, avatar_asset_path)
-	my_avatar_changed.emit(EquippedAvatar.texture_for(assets, avatar_asset_path))
+	CosmeticAssets.ensure_downloaded(assets, avatar_asset_path, "AVATAR")
+	my_avatar_changed.emit(CosmeticAssets.texture_for(assets, avatar_asset_path, "AVATAR"))
 
 
 func _on_opponent_avatar_updated(avatar_asset_path: String) -> void:
@@ -561,8 +585,112 @@ func _on_opponent_avatar_updated(avatar_asset_path: String) -> void:
 		return
 	_opponent_avatar_path = avatar_asset_path
 	var assets: EquippableAssetService = ServiceRegistry.avatar_assets()
-	EquippedAvatar.ensure_downloaded(assets, avatar_asset_path)
-	opponent_avatar_changed.emit(EquippedAvatar.texture_for(assets, avatar_asset_path))
+	CosmeticAssets.ensure_downloaded(assets, avatar_asset_path, "AVATAR")
+	opponent_avatar_changed.emit(CosmeticAssets.texture_for(assets, avatar_asset_path, "AVATAR"))
+
+
+func _on_my_frame_updated(asset_path: String) -> void:
+	if asset_path.is_empty() or asset_path == _my_frame_path:
+		return
+	_my_frame_path = asset_path
+	var assets: EquippableAssetService = ServiceRegistry.avatar_assets()
+	CosmeticAssets.ensure_downloaded(assets, asset_path, "FRAME")
+	my_frame_changed.emit(CosmeticAssets.texture_if_present(asset_path))
+
+
+func _on_opponent_frame_updated(asset_path: String) -> void:
+	if asset_path.is_empty() or asset_path == _opponent_frame_path:
+		return
+	_opponent_frame_path = asset_path
+	var assets: EquippableAssetService = ServiceRegistry.avatar_assets()
+	CosmeticAssets.ensure_downloaded(assets, asset_path, "FRAME")
+	opponent_frame_changed.emit(CosmeticAssets.texture_if_present(asset_path))
+
+
+func _on_my_banner_updated(asset_path: String) -> void:
+	if asset_path.is_empty() or asset_path == _my_banner_path:
+		return
+	_my_banner_path = asset_path
+	var assets: EquippableAssetService = ServiceRegistry.avatar_assets()
+	CosmeticAssets.ensure_downloaded(assets, asset_path, "BANNER")
+	my_banner_changed.emit(CosmeticAssets.texture_for(assets, asset_path, "BANNER"))
+
+
+func _on_opponent_banner_updated(asset_path: String) -> void:
+	if asset_path.is_empty() or asset_path == _opponent_banner_path:
+		return
+	_opponent_banner_path = asset_path
+	var assets: EquippableAssetService = ServiceRegistry.avatar_assets()
+	CosmeticAssets.ensure_downloaded(assets, asset_path, "BANNER")
+	opponent_banner_changed.emit(CosmeticAssets.texture_for(assets, asset_path, "BANNER"))
+
+
+func _on_my_cell_updated(asset_path: String) -> void:
+	if asset_path.is_empty() or asset_path == _my_cell_path:
+		return
+	_my_cell_path = asset_path
+	var assets: EquippableAssetService = ServiceRegistry.avatar_assets()
+	CosmeticAssets.ensure_downloaded(assets, asset_path, "CELL")
+	my_cell_changed.emit(CosmeticAssets.texture_if_present(asset_path))
+
+
+func _on_opponent_cell_updated(asset_path: String) -> void:
+	if asset_path.is_empty() or asset_path == _opponent_cell_path:
+		return
+	_opponent_cell_path = asset_path
+	var assets: EquippableAssetService = ServiceRegistry.avatar_assets()
+	CosmeticAssets.ensure_downloaded(assets, asset_path, "CELL")
+	opponent_cell_changed.emit(CosmeticAssets.texture_if_present(asset_path))
+
+
+func _on_my_board_updated(asset_path: String) -> void:
+	if asset_path.is_empty() or asset_path == _my_board_path:
+		return
+	_my_board_path = asset_path
+	var assets: EquippableAssetService = ServiceRegistry.avatar_assets()
+	CosmeticAssets.ensure_downloaded(assets, asset_path, "BOARD")
+	my_board_changed.emit(CosmeticAssets.texture_if_present(asset_path))
+
+
+func _on_opponent_board_updated(asset_path: String) -> void:
+	if asset_path.is_empty() or asset_path == _opponent_board_path:
+		return
+	_opponent_board_path = asset_path
+	var assets: EquippableAssetService = ServiceRegistry.avatar_assets()
+	CosmeticAssets.ensure_downloaded(assets, asset_path, "BOARD")
+	opponent_board_changed.emit(CosmeticAssets.texture_if_present(asset_path))
+
+
+func texture_for_cosmetic(asset_path: String, category: String) -> Texture2D:
+	if asset_path.strip_edges().is_empty():
+		return null
+	if category.strip_edges().to_upper() in ["AVATAR", "BANNER"]:
+		return CosmeticAssets.texture_for(ServiceRegistry.avatar_assets(), asset_path, category)
+	return CosmeticAssets.texture_if_present(asset_path)
+
+
+func start_with_cosmetics(game_id: String, opponent_id: String, my_cosmetics: Dictionary, opponent_cosmetics: Dictionary) -> void:
+	_is_game_over = false
+	_opponent_id = opponent_id
+	_my_avatar_path = ""
+	_opponent_avatar_path = ""
+	_my_frame_path = ""
+	_opponent_frame_path = ""
+	_my_banner_path = ""
+	_opponent_banner_path = ""
+	_my_cell_path = ""
+	_opponent_cell_path = ""
+	_my_board_path = ""
+	_opponent_board_path = ""
+	_block_click_history.clear()
+	_pending_block_actor = ""
+	_pending_block_pos = Vector2i(-1, -1)
+	_set_loading(true)
+	if _usecase.has_method("start_with_cosmetics"):
+		_usecase.start_with_cosmetics(game_id, opponent_id, my_cosmetics, opponent_cosmetics)
+	else:
+		_usecase.start(game_id, opponent_id, str(my_cosmetics.get("AVATAR", "")), str(opponent_cosmetics.get("AVATAR", "")))
+	_set_loading(false)
 
 
 func _on_power_granted(power: GamePower) -> void:

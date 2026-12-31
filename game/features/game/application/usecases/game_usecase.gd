@@ -8,6 +8,14 @@ signal my_inventory_updated(inventory: Array)
 signal opponent_inventory_updated(inventory: Array)
 signal my_avatar_updated(avatar_asset_path: String)
 signal opponent_avatar_updated(avatar_asset_path: String)
+signal my_frame_updated(asset_path: String)
+signal opponent_frame_updated(asset_path: String)
+signal my_banner_updated(asset_path: String)
+signal opponent_banner_updated(asset_path: String)
+signal my_cell_updated(asset_path: String)
+signal opponent_cell_updated(asset_path: String)
+signal my_board_updated(asset_path: String)
+signal opponent_board_updated(asset_path: String)
 signal power_granted(power: GamePower)
 signal turn_changed(current_turn_player_id: String, turn_ends_at: String, is_my_turn: bool)
 signal turn_passed
@@ -26,6 +34,14 @@ var _current_user_provider: CurrentUserProvider
 var _opponent_id: String = ""
 var _my_avatar_path: String = ""
 var _opponent_avatar_path: String = ""
+var _my_frame_path: String = ""
+var _opponent_frame_path: String = ""
+var _my_banner_path: String = ""
+var _opponent_banner_path: String = ""
+var _my_cell_path: String = ""
+var _opponent_cell_path: String = ""
+var _my_board_path: String = ""
+var _opponent_board_path: String = ""
 
 var _previous_my_inventory_ids: Dictionary = {}
 var _my_inventory_synced: bool = false
@@ -67,6 +83,45 @@ func start(game_id: String, opponent_id: String, my_avatar: String = "", opponen
 		my_avatar_updated.emit(my_avatar)
 	if not opponent_avatar.is_empty():
 		opponent_avatar_updated.emit(opponent_avatar)
+
+
+func start_with_cosmetics(game_id: String, opponent_id: String, my_cosmetics: Dictionary, opponent_cosmetics: Dictionary) -> void:
+	start(game_id, opponent_id, str(my_cosmetics.get("AVATAR", "")), str(opponent_cosmetics.get("AVATAR", "")))
+	_apply_cosmetics_profile(true, my_cosmetics)
+	_apply_cosmetics_profile(false, opponent_cosmetics)
+
+
+func _apply_cosmetics_profile(is_me: bool, profile: Dictionary) -> void:
+	var frame_path := str(profile.get("FRAME", "")).strip_edges()
+	var banner_path := str(profile.get("BANNER", "")).strip_edges()
+	var cell_path := str(profile.get("CELL", "")).strip_edges()
+	var board_path := str(profile.get("BOARD", "")).strip_edges()
+	if is_me:
+		if not frame_path.is_empty() and frame_path != _my_frame_path:
+			_my_frame_path = frame_path
+			my_frame_updated.emit(frame_path)
+		if not banner_path.is_empty() and banner_path != _my_banner_path:
+			_my_banner_path = banner_path
+			my_banner_updated.emit(banner_path)
+		if not cell_path.is_empty() and cell_path != _my_cell_path:
+			_my_cell_path = cell_path
+			my_cell_updated.emit(cell_path)
+		if not board_path.is_empty() and board_path != _my_board_path:
+			_my_board_path = board_path
+			my_board_updated.emit(board_path)
+	else:
+		if not frame_path.is_empty() and frame_path != _opponent_frame_path:
+			_opponent_frame_path = frame_path
+			opponent_frame_updated.emit(frame_path)
+		if not banner_path.is_empty() and banner_path != _opponent_banner_path:
+			_opponent_banner_path = banner_path
+			opponent_banner_updated.emit(banner_path)
+		if not cell_path.is_empty() and cell_path != _opponent_cell_path:
+			_opponent_cell_path = cell_path
+			opponent_cell_updated.emit(cell_path)
+		if not board_path.is_empty() and board_path != _opponent_board_path:
+			_opponent_board_path = board_path
+			opponent_board_updated.emit(board_path)
 
 
 func reveal_cell(x: int, y: int) -> void:
@@ -140,11 +195,24 @@ func _on_players_updated(players: Array) -> void:
 			if not player.avatar_asset_path.is_empty() and player.avatar_asset_path != _my_avatar_path:
 				_my_avatar_path = player.avatar_asset_path
 				my_avatar_updated.emit(player.avatar_asset_path)
+			_apply_cosmetics_profile(true, _profile_from_state(player))
 		elif player.player_id == _opponent_id:
 			opponent_inventory_updated.emit(player.inventory)
 			if not player.avatar_asset_path.is_empty() and player.avatar_asset_path != _opponent_avatar_path:
 				_opponent_avatar_path = player.avatar_asset_path
 				opponent_avatar_updated.emit(player.avatar_asset_path)
+			_apply_cosmetics_profile(false, _profile_from_state(player))
+
+
+func _profile_from_state(player: GamePlayerState) -> Dictionary:
+	return {
+		"AVATAR": player.avatar_asset_path,
+		"FRAME": player.frame_asset_path,
+		"BANNER": player.banner_asset_path,
+		"CELL": player.cell_asset_path,
+		"BOARD": player.board_asset_path,
+		"EMOTE": player.emote_asset_path,
+	}
 
 
 func _emit_power_granted(inventory: Array) -> void:

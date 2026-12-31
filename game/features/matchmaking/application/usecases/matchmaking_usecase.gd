@@ -38,13 +38,18 @@ func current_player_nickname() -> String:
 
 
 func current_player_avatar_path() -> String:
+	return current_player_cosmetic_path("AVATAR")
+
+
+func current_player_cosmetic_path(category: String) -> String:
+	var want := category.strip_edges().to_upper()
 	if _data_store == null or not _data_store.is_inventory_loaded():
 		return ""
 	for item_variant in _data_store.get_inventory():
 		var item := item_variant as InventoryItem
 		if item == null:
 			continue
-		var path := EquippedAvatar.avatar_asset_path([item])
+		var path := CosmeticCatalog.asset_path([item], want)
 		if not path.is_empty():
 			return path
 	return ""

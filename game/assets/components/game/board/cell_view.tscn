@@ -7,6 +7,17 @@ custom_minimum_size = Vector2(30, 30)
 theme_override_font_sizes/font_size = 12
 script = ExtResource("1")
 
+[node name="CosmeticBackground" type="TextureRect" parent="." unique_id=9200006]
+visible = false
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
 [node name="InnerBorder" type="Control" parent="." unique_id=9200002]
 visible = false
 anchors_preset = 0

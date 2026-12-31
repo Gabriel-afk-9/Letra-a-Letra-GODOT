@@ -43,10 +43,38 @@ func current_player_avatar() -> Texture2D:
 	return EquippedAvatar.texture_for(assets, path)
 
 
+func current_player_frame() -> Texture2D:
+	var assets: EquippableAssetService = ServiceRegistry.avatar_assets()
+	var path := _usecase.current_player_cosmetic_path("FRAME")
+	CosmeticAssets.ensure_downloaded(assets, path, "FRAME")
+	return CosmeticAssets.texture_if_present(path)
+
+
+func current_player_banner() -> Texture2D:
+	var assets: EquippableAssetService = ServiceRegistry.avatar_assets()
+	var path := _usecase.current_player_cosmetic_path("BANNER")
+	CosmeticAssets.ensure_downloaded(assets, path, "BANNER")
+	return CosmeticAssets.texture_for(assets, path, "BANNER")
+
+
 func opponent_avatar(event: MatchmakingFoundEvent) -> Texture2D:
 	var assets: EquippableAssetService = ServiceRegistry.avatar_assets()
 	EquippedAvatar.ensure_downloaded(assets, event.opponent.avatar_asset_path)
 	return EquippedAvatar.texture_for(assets, event.opponent.avatar_asset_path)
+
+
+func opponent_frame(event: MatchmakingFoundEvent) -> Texture2D:
+	var assets: EquippableAssetService = ServiceRegistry.avatar_assets()
+	var path: String = event.opponent.frame_asset_path if event != null and event.opponent != null else ""
+	CosmeticAssets.ensure_downloaded(assets, path, "FRAME")
+	return CosmeticAssets.texture_if_present(path)
+
+
+func opponent_banner(event: MatchmakingFoundEvent) -> Texture2D:
+	var assets: EquippableAssetService = ServiceRegistry.avatar_assets()
+	var path: String = event.opponent.banner_asset_path if event != null and event.opponent != null else ""
+	CosmeticAssets.ensure_downloaded(assets, path, "BANNER")
+	return CosmeticAssets.texture_for(assets, path, "BANNER")
 
 func start_search() -> void:
 	if _state == MatchmakingState.SEARCHING:

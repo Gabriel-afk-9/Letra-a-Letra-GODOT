@@ -26,5 +26,20 @@ static func bind(view: GameScreen) -> void:
 		event.me.nickname,
 		event.opponent.nickname,
 		event.me.avatar_asset_path,
-		event.opponent.avatar_asset_path
+		event.opponent.avatar_asset_path,
+		_profile_of(event.me),
+		_profile_of(event.opponent)
 	)
+
+
+static func _profile_of(player: MatchmakingPlayer) -> Dictionary:
+	if player == null:
+		return {}
+	return {
+		"AVATAR": player.avatar_asset_path,
+		"FRAME": player.frame_asset_path,
+		"BANNER": player.banner_asset_path,
+		"CELL": player.cell_asset_path,
+		"BOARD": player.board_asset_path,
+		"EMOTE": player.emote_asset_path,
+	}

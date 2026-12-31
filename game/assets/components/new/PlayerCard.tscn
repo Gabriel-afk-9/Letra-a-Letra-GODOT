@@ -10,6 +10,7 @@
 [ext_resource type="StyleBox" uid="uid://d2q5gc5yk57jc" path="res://assets/styles/player_color/orange_escuro.tres" id="6_ihay5"]
 [ext_resource type="StyleBox" uid="uid://cw1g2glb7cbfb" path="res://assets/styles/player_color/cinza_escuro.tres" id="7_eirgi"]
 [ext_resource type="Shader" uid="uid://iuymfc1pybd7" path="res://assets/styles/rounded_image_mask.gdshader" id="8_shader"]
+[ext_resource type="PackedScene" path="res://assets/components/player_profile/player_profile.tscn" id="9_profile"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_avatar"]
 shader = ExtResource("8_shader")
@@ -65,6 +66,18 @@ local_avatar_style = ExtResource("5_8g5d0")
 opponent_avatar_style = ExtResource("6_ihay5")
 searching_avatar_style = ExtResource("7_eirgi")
 
+[node name="BannerTexture" type="TextureRect" parent="." unique_id=9000101]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=2109669189]
 layout_mode = 2
 theme_override_constants/margin_left = 5
@@ -80,28 +93,16 @@ theme_override_constants/separation = 6
 layout_mode = 2
 theme_override_constants/separation = 15
 
-[node name="AvatarFrame" type="PanelContainer" parent="MarginContainer/CardVBox/TopRow" unique_id=213700357]
+[node name="AvatarFrame" parent="MarginContainer/CardVBox/TopRow" instance=ExtResource("9_profile") unique_id=213700357]
 unique_name_in_owner = true
-clip_contents = true
-layout_mode = 2
-theme_override_styles/panel = ExtResource("5_8g5d0")
+custom_minimum_size = Vector2(70, 70)
 
-[node name="AvatarTexture" type="TextureRect" parent="MarginContainer/CardVBox/TopRow/AvatarFrame" unique_id=1771369700]
+[node name="AvatarTexture" parent="MarginContainer/CardVBox/TopRow/AvatarFrame/FrameBox" index="0" unique_id=1771369700]
 unique_name_in_owner = true
 material = SubResource("ShaderMaterial_avatar")
-custom_minimum_size = Vector2(70, 70)
-layout_mode = 2
 texture = ExtResource("3_logo")
-expand_mode = 1
-stretch_mode = 6
 
-[node name="FrameTexture" type="TextureRect" parent="MarginContainer/CardVBox/TopRow/AvatarFrame" unique_id=790813431]
-visible = false
-layout_mode = 2
-expand_mode = 1
-stretch_mode = 6
-
-[node name="Spinner" type="Range" parent="MarginContainer/CardVBox/TopRow/AvatarFrame" unique_id=849937534]
+[node name="Spinner" type="Range" parent="MarginContainer/CardVBox/TopRow/AvatarFrame/FrameBox" index="2" unique_id=849937534]
 unique_name_in_owner = true
 process_mode = 0
 process_priority = 0
