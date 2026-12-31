@@ -89,6 +89,39 @@ func test_profile_frame_texture_has_rounded_mask() -> void:
 	profile.queue_free()
 
 
+func _assert_avatar_geometry(card: PlayerCard, expected: Vector2) -> void:
+	assert_not_null(card.avatar, "card tem avatar")
+	var profile := card.avatar_frame
+	var box := card.get_node_or_null("MarginContainer/CardVBox/TopRow/AvatarFrame/FrameBox") as Control
+	assert_not_null(box, "FrameBox existe")
+	assert_almost_eq(card.avatar.size.x, expected.x, 1.5, "avatar largura")
+	assert_almost_eq(card.avatar.size.y, expected.y, 1.5, "avatar altura")
+	assert_almost_eq(card.avatar.global_position.x, profile.global_position.x, 1.5, "avatar alinhado à esquerda do profile")
+	assert_almost_eq(card.avatar.global_position.y, profile.global_position.y, 1.5, "avatar alinhado ao topo do profile")
+	assert_almost_eq(box.size.x, expected.x, 1.5, "FrameBox não vaza do profile")
+	assert_almost_eq(box.global_position.x, profile.global_position.x, 1.5, "FrameBox alinhado ao profile")
+
+
+func test_player_card_avatar_geometry_compact_and_normal() -> void:
+	var scene: PackedScene = load("res://assets/components/game/player/player_info_bar.tscn")
+	var bar: Control = scene.instantiate()
+	add_child(bar)
+	bar.size = Vector2(400, 140)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var card: PlayerCard = bar.get_node("CardsRow/MyCardWrapper/MyPlayerCard") as PlayerCard
+	assert_not_null(card, "card da partida existe")
+	card.set_compact(true)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_assert_avatar_geometry(card, Vector2(60, 60))
+	card.set_compact(false)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_assert_avatar_geometry(card, Vector2(70, 70))
+	bar.queue_free()
+
+
 func test_cell_background_does_not_break_states_or_clear() -> void:
 	var scene: PackedScene = load("res://assets/components/game/board/cell_view.tscn")
 	var cv: CellView = scene.instantiate()

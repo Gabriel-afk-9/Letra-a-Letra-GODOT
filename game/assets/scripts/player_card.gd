@@ -304,12 +304,12 @@ func set_compact(enabled: bool) -> void:
 func _apply_compact() -> void:
 	custom_minimum_size = Vector2(160, 94)
 	clip_contents = false
-	var av: TextureRect = get_node_or_null("%AvatarTexture") as TextureRect
+	var av: TextureRect = get_node_or_null("MarginContainer/CardVBox/TopRow/AvatarFrame/FrameBox/AvatarTexture") as TextureRect
 	if av:
 		av.custom_minimum_size = Vector2(60, 60)
 	var pf: PlayerProfile = get_node_or_null("%AvatarFrame") as PlayerProfile
 	if pf:
-		pf.custom_minimum_size = Vector2(60, 60)
+		pf.set_avatar_minimum_size(Vector2(60, 60))
 	var sp = get_node_or_null("%Spinner")
 	if sp is Control:
 		(sp as Control).custom_minimum_size = Vector2(60, 60)
@@ -337,12 +337,12 @@ func _apply_compact() -> void:
 func _clear_compact() -> void:
 	custom_minimum_size = Vector2(160, 90)
 	clip_contents = true
-	var av2: TextureRect = get_node_or_null("%AvatarTexture") as TextureRect
+	var av2: TextureRect = get_node_or_null("MarginContainer/CardVBox/TopRow/AvatarFrame/FrameBox/AvatarTexture") as TextureRect
 	if av2:
 		av2.custom_minimum_size = Vector2(70, 70)
 	var pf2: PlayerProfile = get_node_or_null("%AvatarFrame") as PlayerProfile
 	if pf2:
-		pf2.custom_minimum_size = Vector2(70, 70)
+		pf2.set_avatar_minimum_size(Vector2(70, 70))
 	var sp2 = get_node_or_null("%Spinner")
 	if sp2 is Control:
 		(sp2 as Control).custom_minimum_size = Vector2(70, 70)
