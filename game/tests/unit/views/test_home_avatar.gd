@@ -69,7 +69,7 @@ func test_home_shows_equipped_avatar_instead_of_mock() -> void:
 	assert_not_null(tex_rect, "PlayerCard avatar existe")
 	var texture: Texture2D = tex_rect.texture as Texture2D
 	assert_not_null(texture, "avatar exibido")
-	assert_ne(texture, HomeScreen.AVATAR_COSMETICS["logo"], "usa o asset real, não o mock")
+	assert_ne(texture, HomeScreen.AVATAR_COSMETICS["default"], "usa o asset real, não o mock")
 	assert_eq(texture.get_size(), Vector2(4, 4), "dimensões do asset local")
 	assert_true(tex_rect.material is ShaderMaterial, "máscara de cantos aplicada")
 
@@ -82,7 +82,7 @@ func test_home_without_equipped_shows_mock() -> void:
 
 	var tex_rect: TextureRect = _card_avatar()
 	assert_not_null(tex_rect, "avatar rect deve existir")
-	assert_eq(tex_rect.texture, HomeScreen.AVATAR_COSMETICS["logo"], "sem equipado exibe o mock")
+	assert_eq(tex_rect.texture, HomeScreen.AVATAR_COSMETICS["default"], "sem equipado exibe o default")
 
 
 func test_home_avatar_texture_fills_frame() -> void:

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://moavy8u3crh7" path="res://assets/scripts/player_card.gd" id="1_ddx8p"]
 [ext_resource type="StyleBox" uid="uid://c16yoywnoyft6" path="res://assets/styles/player_color/azul.tres" id="1_ea4aa"]
-[ext_resource type="Texture2D" uid="uid://ddw4mt7rfhvhp" path="res://assets/cosmetics/avatar/logo.png" id="3_logo"]
+[ext_resource type="Texture2D" uid="uid://cchbpojgs43ug" path="res://assets/items/equippable/avatar/default.webp" id="3_logo"]
 [ext_resource type="StyleBox" uid="uid://dxdcv60l8cgah" path="res://assets/styles/player_color/orange.tres" id="3_o6gkt"]
 [ext_resource type="StyleBox" uid="uid://xspcjx3u8mci" path="res://assets/styles/player_color/cinza.tres" id="4_bblc8"]
 [ext_resource type="Script" uid="uid://b75b230h4n1cl" path="res://addons/tattomoosa.spinner/spinner.gd" id="4_lnqh2"]

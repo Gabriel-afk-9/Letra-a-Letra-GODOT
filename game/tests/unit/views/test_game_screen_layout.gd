@@ -23,7 +23,7 @@ func test_card_220_and_dots_inside() -> void:
 	assert_true(card.contains("[node name=\"StatsPill\" type=\"PanelContainer\" parent=\"MarginContainer/CardVBox/TopRow/RightVBox\""), "StatsPill sob nickname")
 	assert_true(card.contains("[node name=\"PowerDotsRow\" type=\"HBoxContainer\" parent=\"MarginContainer/CardVBox/TopRow/RightVBox\""), "PowerDotsRow sob nickname mesmo slot Game")
 	assert_true(card.contains("[node name=\"NameBackground\" type=\"PanelContainer\" parent=\"MarginContainer/CardVBox/TopRow/RightVBox\"") and card.contains("size_flags_horizontal = 3"), "NameBackground EXPAND preenchendo direita")
-	assert_true(card.contains('logo.png'), "avatar padrão logo.png")
+	assert_true(card.contains('default.webp'), "avatar padrão default.webp")
 	assert_false(bar.contains("MyPowerDots") or bar.contains("OpponentPowerDots"), "Game não deve duplicar dots externos")
 
 func test_inventory_transparent_when_has_power() -> void:

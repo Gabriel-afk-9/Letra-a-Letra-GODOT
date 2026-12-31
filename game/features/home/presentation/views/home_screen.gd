@@ -5,11 +5,9 @@ const CARD_NO_BANNER_BG := Color(0.105882354, 0.6156863, 0.87058824)
 const CARD_BANNER_BG := Color(0.23, 0.62, 0.32)
 
 const AVATAR_COSMETICS := {
-	"logo": preload("res://assets/cosmetics/avatar/logo.png"),
-	"stupid": preload("res://assets/cosmetics/avatar/stupid.png"),
-	"pie": preload("res://assets/cosmetics/avatar/pie.png"),
-	"evil": preload("res://assets/cosmetics/avatar/evil.png"),
-	"arvenis": preload("res://assets/cosmetics/avatar/arvenis.png"),
+	"default": preload("res://assets/items/equippable/avatar/default.webp"),
+	"evil": preload("res://assets/items/equippable/avatar/evil.webp"),
+	"pie": preload("res://assets/items/equippable/avatar/pie.webp"),
 }
 
 const AVATAR_MASK_SHADER := preload("res://assets/styles/rounded_image_mask.gdshader")
@@ -277,7 +275,7 @@ func _mock_avatar_texture(avatar_name: String) -> Texture2D:
 	var key := avatar_name.strip_edges().to_lower()
 	if AVATAR_COSMETICS.has(key):
 		return AVATAR_COSMETICS[key]
-	return AVATAR_COSMETICS["logo"]
+	return AVATAR_COSMETICS["default"]
 
 
 func _start_prompt_pulse() -> void:

@@ -16,7 +16,7 @@ func test_items_from_body_parses_user_items() -> void:
 					"equipped": true,
 					"acquiredAt": "2026-01-01T00:00:00Z",
 					"expiresAt": "",
-					"assetPath": "res://assets/cosmetics/avatar/owl.png",
+					"assetPath": "AVATAR/owl.webp",
 				},
 				{
 					"itemId": "i-2",

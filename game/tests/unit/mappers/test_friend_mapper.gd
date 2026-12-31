@@ -131,7 +131,7 @@ func test_from_dictionary_parses_profile_with_nickname_and_equipped() -> void:
 			"userId": "bbb",
 			"nickname": "Samuel",
 			"equipped": [
-				{"name": "X", "type": "AVATAR", "equipped": true, "assetPath": "AVATAR/logo.png"},
+				{"name": "X", "type": "AVATAR", "equipped": true, "assetPath": "AVATAR/evil.webp"},
 				{"name": "Y", "type": "BANNER", "equipped": true, "assetPath": "BANNER/y.png"},
 			],
 		},

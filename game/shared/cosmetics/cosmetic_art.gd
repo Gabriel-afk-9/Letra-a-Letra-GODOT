@@ -1,18 +1,21 @@
 extends RefCounted
 class_name CosmeticArt
 
-const LOCAL_BASE := "res://assets/cosmetics"
-const FALLBACK_AVATAR := preload("res://assets/cosmetics/avatar/logo.png")
+# Fallback legado por nome, mantido para compatibilidade com chamadas
+# existentes (Home/social). A fonte única de assets é
+# assets/items/equippable/ (WebP); nenhum outro diretório é lido.
+# Nomes sem arquivo empacotado (ex.: legados) caem no default atual.
+
+const LOCAL_BASE := "res://assets/items/equippable"
+const FALLBACK_AVATAR := preload("res://assets/items/equippable/avatar/default.webp")
 
 const AVATAR_BY_NAME := {
-	"logo": preload("res://assets/cosmetics/avatar/logo.png"),
-	"stupid": preload("res://assets/cosmetics/avatar/stupid.png"),
-	"pie": preload("res://assets/cosmetics/avatar/pie.png"),
-	"evil": preload("res://assets/cosmetics/avatar/evil.png"),
-	"arvenis": preload("res://assets/cosmetics/avatar/arvenis.png"),
+	"default": preload("res://assets/items/equippable/avatar/default.webp"),
+	"evil": preload("res://assets/items/equippable/avatar/evil.webp"),
+	"pie": preload("res://assets/items/equippable/avatar/pie.webp"),
 }
 
-const IMAGE_EXTENSIONS := ["png", "webp", "jpg", "jpeg"]
+const IMAGE_EXTENSIONS := ["webp", "png", "jpg", "jpeg"]
 
 
 static func avatar_for(asset_path: String) -> Texture2D:

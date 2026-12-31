@@ -101,7 +101,7 @@ func test_player_info_bar_turn_and_cards() -> void:
 	assert_true(inner_tscn.contains("[node name=\"StatsPill\" type=\"PanelContainer\" parent=\"MarginContainer/CardVBox/TopRow/RightVBox\""), "StatsPill deve estar sob nickname em RightVBox")
 	assert_true(inner_tscn.contains("[node name=\"PowerDotsRow\" type=\"HBoxContainer\" parent=\"MarginContainer/CardVBox/TopRow/RightVBox\""), "PowerDotsRow deve estar sob nickname mesmo slot")
 	assert_true(inner_tscn.contains("size_flags_horizontal = 3") and inner_tscn.contains("[node name=\"NameBackground\" type=\"PanelContainer\" parent=\"MarginContainer/CardVBox/TopRow/RightVBox\""), "NameBackground deve ser EXPAND preenchendo direita")
-	assert_true(inner_tscn.contains('path="res://assets/cosmetics/avatar/logo.png"'), "avatar padrão deve ser logo.png da Home")
+	assert_true(inner_tscn.contains('path="res://assets/items/equippable/avatar/default.webp"'), "avatar padrão deve ser o default.webp empacotado")
 	assert_true(inner_tscn.contains("Vector2(160, 90)") and inner_tscn.contains("Vector2(320"), "PlayerCard deve ser responsivo 160-320")
 	assert_false(tscn.contains("MyPowerDots") or tscn.contains("OpponentPowerDots"), "PlayerInfoBar não deve ter dots externos duplicados")
 
