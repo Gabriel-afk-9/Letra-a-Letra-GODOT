@@ -1,6 +1,11 @@
 [gd_scene format=3 uid="uid://player_profile_1"]
 
 [ext_resource type="Script" path="res://assets/components/player_profile/player_profile.gd" id="1"]
+[ext_resource type="Shader" path="res://assets/styles/rounded_image_mask.gdshader" id="2_mask"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mask"]
+shader = ExtResource("2_mask")
+shader_parameter/radius = 0.16
 
 [sub_resource type="StyleBoxFlat" id="FrameStyle"]
 bg_color = Color(1, 1, 1, 1)
@@ -35,8 +40,14 @@ stretch_mode = 6
 [node name="FrameBox" type="PanelContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
+anchor_left = 0.0
+anchor_top = 0.0
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 clip_contents = true
@@ -51,6 +62,7 @@ stretch_mode = 6
 
 [node name="FrameTexture" type="TextureRect" parent="FrameBox"]
 visible = false
+material = SubResource("ShaderMaterial_mask")
 layout_mode = 2
 mouse_filter = 2
 expand_mode = 1

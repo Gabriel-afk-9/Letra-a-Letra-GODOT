@@ -68,6 +68,27 @@ func test_profile_same_component_all_contexts_sizes() -> void:
 		profile.queue_free()
 
 
+func test_profile_frame_box_fills_component_not_top_left() -> void:
+	var profile := _make_profile()
+	profile.set_avatar_minimum_size(Vector2(70, 70))
+	profile.size = Vector2(70, 70)
+	await get_tree().process_frame
+	var box := profile.frame_box
+	assert_eq(box.anchor_right, 1.0, "FrameBox ancora na direita do componente")
+	assert_eq(box.anchor_bottom, 1.0, "FrameBox ancora embaixo do componente")
+	assert_almost_eq(box.size.x, 70.0, 1.0, "FrameBox preenche a largura do componente")
+	assert_almost_eq(box.size.y, 70.0, 1.0, "FrameBox preenche a altura do componente")
+	assert_almost_eq(box.global_position.x, profile.global_position.x, 1.0, "FrameBox não cola no canto por offset próprio")
+	profile.queue_free()
+
+
+func test_profile_frame_texture_has_rounded_mask() -> void:
+	var profile := _make_profile()
+	assert_not_null(profile.frame_rect.material, "moldura usa máscara arredondada")
+	assert_true(profile.frame_rect.material is ShaderMaterial)
+	profile.queue_free()
+
+
 func test_cell_background_does_not_break_states_or_clear() -> void:
 	var scene: PackedScene = load("res://assets/components/game/board/cell_view.tscn")
 	var cv: CellView = scene.instantiate()
@@ -77,6 +98,8 @@ func test_cell_background_does_not_break_states_or_clear() -> void:
 	cv.set_cosmetic_background(bg_tex)
 	var bg := cv.get_node("CosmeticBackground") as TextureRect
 	assert_true(bg.visible)
+	assert_true(bg.show_behind_parent, "fundo cosmético desenha atrás do botão (letra/cor por cima)")
+	assert_not_null(bg.material, "fundo cosmético recorta os cantos arredondados")
 	assert_eq(bg.mouse_filter, Control.MOUSE_FILTER_IGNORE)
 	assert_eq(cv.get_child(0), bg, "cosmetic é a primeira camada (atrás de tudo)")
 	cv.apply_state("HIDDEN", "", [], 30.0)
@@ -105,6 +128,7 @@ func test_board_backgrounds_are_independent_layers() -> void:
 	assert_eq(grid.columns, 10)
 	var cell_bg := board.get_node("BoardCosmeticBackground") as TextureRect
 	assert_not_null(cell_bg)
+	assert_true(cell_bg.show_behind_parent, "fundo do tabuleiro desenha atrás do painel")
 	assert_false(cell_bg.visible, "tabuleiro começa sem fundo cosmético visível")
 	assert_null(cell_bg.texture)
 	var board_bg := _flat_color_texture(Color.PURPLE)
