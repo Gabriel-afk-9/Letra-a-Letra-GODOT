@@ -10,7 +10,12 @@ static func create() -> LoginViewModel:
 		login_repository,
 		services.user_repository(),
 		SessionStore,
-		services.session_persistence()
+		services.session_persistence(),
+		EstablishSessionUseCase.new(
+			services.user_repository(),
+			SessionStore,
+			services.session_persistence()
+		)
 	)
 
 	var enter_offline_usecase := EnterOfflineSessionUseCase.new(

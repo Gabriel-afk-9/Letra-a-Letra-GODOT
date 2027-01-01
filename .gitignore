@@ -5,6 +5,13 @@
 .export/
 .export_presets.cfg
 
+# Builds exportados/gerados pelo Godot (APKs e projeto Gradle Android)
+# Raiz do projeto Godot é game/; /android/ acima não cobre game/android/.
+/game/build/
+/game/android/
+*.apk
+*.idsig
+
 # Cache
 *.tmp
 *.log

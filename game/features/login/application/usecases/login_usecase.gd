@@ -5,17 +5,20 @@ var _login_repository: LoginRepository
 var _user_repository: UserRepository
 var _session_store
 var _persistence: SessionPersistence = null
+var _establish_session: EstablishSessionUseCase = null
 
 func _init(
 	login_repository: LoginRepository,
 	user_repository: UserRepository,
 	session_store,
-	persistence: SessionPersistence = null
+	persistence: SessionPersistence = null,
+	establish_session: EstablishSessionUseCase = null
 ) -> void:
 	_login_repository = login_repository
 	_user_repository = user_repository
 	_session_store = session_store
 	_persistence = persistence
+	_establish_session = establish_session
 
 func execute(email: String, password: String) -> LoginResult:
 	var request := LoginRequest.new(email, password)
@@ -23,6 +26,12 @@ func execute(email: String, password: String) -> LoginResult:
 
 	if not result.success:
 		return result
+
+	# Pós-login (perfil + sessão ONLINE + persistência) é compartilhado
+	# com Google/convidado via EstablishSessionUseCase quando injetado;
+	# sem ele (testes antigos), mantém o comportamento inline original.
+	if _establish_session != null:
+		return await _establish_session.execute(result)
 
 	var user := await _user_repository.fetch_current_user(result.access_token)
 

@@ -18,7 +18,7 @@ enum BottomMode { NONE, STATS, POWERS }
 
 @onready var avatar_frame: PlayerProfile = %AvatarFrame
 @onready var avatar: TextureRect = get_node_or_null("MarginContainer/CardVBox/TopRow/AvatarFrame/FrameBox/AvatarTexture") as TextureRect
-@onready var spinner: Spinner = %Spinner
+@onready var spinner: Spinner = get_node_or_null("MarginContainer/CardVBox/TopRow/AvatarFrame/FrameBox/Spinner") as Spinner
 @onready var nickname: Label = %NicknameLabel
 @onready var name_background: PanelContainer = get_node_or_null("MarginContainer/CardVBox/TopRow/RightVBox/NameBackground") as PanelContainer
 @onready var frame_texture: TextureRect = get_node_or_null("MarginContainer/CardVBox/TopRow/AvatarFrame/FrameBox/FrameTexture") as TextureRect
@@ -158,29 +158,36 @@ func _set_state(new_state: CardState) -> void:
 	match _current_state:
 		CardState.CLEAR:
 			hide()
-			spinner.status = Spinner.Status.EMPTY
+			if spinner != null:
+				spinner.status = Spinner.Status.EMPTY
 
 		CardState.SEARCHING:
 			show()
-			spinner.show()
+			if spinner != null:
+				spinner.show()
 			avatar.hide()
 			nickname.text = "......"
 			_apply_style(searching_style, searching_avatar_style)
-			spinner.status = Spinner.Status.SPINNING
+			if spinner != null:
+				spinner.status = Spinner.Status.SPINNING
 
 		CardState.LOCAL:
 			show()
-			spinner.hide()
+			if spinner != null:
+				spinner.hide()
 			avatar.show()
 			_apply_style(local_style, local_avatar_style)
-			spinner.status = Spinner.Status.EMPTY
+			if spinner != null:
+				spinner.status = Spinner.Status.EMPTY
 
 		CardState.OPPONENT:
 			show()
-			spinner.hide()
+			if spinner != null:
+				spinner.hide()
 			avatar.show()
 			_apply_style(opponent_style, opponent_avatar_style)
-			spinner.status = Spinner.Status.EMPTY
+			if spinner != null:
+				spinner.status = Spinner.Status.EMPTY
 
 	_apply_bottom_mode()
 
@@ -310,7 +317,7 @@ func _apply_compact() -> void:
 	var pf: PlayerProfile = get_node_or_null("%AvatarFrame") as PlayerProfile
 	if pf:
 		pf.set_avatar_minimum_size(Vector2(60, 60))
-	var sp = get_node_or_null("%Spinner")
+	var sp = get_node_or_null("MarginContainer/CardVBox/TopRow/AvatarFrame/FrameBox/Spinner")
 	if sp is Control:
 		(sp as Control).custom_minimum_size = Vector2(60, 60)
 	var mc := get_node_or_null("MarginContainer") as MarginContainer
@@ -343,7 +350,7 @@ func _clear_compact() -> void:
 	var pf2: PlayerProfile = get_node_or_null("%AvatarFrame") as PlayerProfile
 	if pf2:
 		pf2.set_avatar_minimum_size(Vector2(70, 70))
-	var sp2 = get_node_or_null("%Spinner")
+	var sp2 = get_node_or_null("MarginContainer/CardVBox/TopRow/AvatarFrame/FrameBox/Spinner")
 	if sp2 is Control:
 		(sp2 as Control).custom_minimum_size = Vector2(70, 70)
 	var mc2 := get_node_or_null("MarginContainer") as MarginContainer
