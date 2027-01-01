@@ -124,6 +124,25 @@ func test_complete_cache_enters_shell_without_api() -> void:
 	assert_false(_vm.has_error())
 
 
+func test_complete_cache_holds_loading_screen_for_minimum_display() -> void:
+	# Cache completo resolve sem rede, mas a Loading precisa ficar
+	# visível por pelo menos MIN_DISPLAY_SECONDS: navegar no mesmo
+	# frame em que a tela nasce faz ela nunca ser desenhada e o
+	# jogador enxerga apenas a tela cinza do boot.
+	_write_full_cache()
+	var started_at := Time.get_ticks_msec()
+
+	_vm.start()
+	await get_tree().create_timer(0.05).timeout
+	assert_eq(_navigation.go_count, 0, "cache completo não navega no frame de nascimento da Loading")
+
+	await get_tree().create_timer(3.0).timeout
+
+	var elapsed_seconds := float(Time.get_ticks_msec() - started_at) / 1000.0
+	assert_gte(elapsed_seconds, LoadingViewModel.MIN_DISPLAY_SECONDS - 0.05, "tempo mínimo de tela respeitado")
+	assert_eq(_navigation.last_route, AppRoutes.SHELL)
+
+
 func test_api_failure_with_partial_cache_from_api_still_enters() -> void:
 	_inventory.inventory_result = {"error": "Falha de conexão. Tente novamente.", "status_code": 0}
 

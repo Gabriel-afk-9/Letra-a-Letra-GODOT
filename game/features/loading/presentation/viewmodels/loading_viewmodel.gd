@@ -5,6 +5,13 @@ signal progress_changed(value: float)
 signal status_changed(text: String)
 signal loaded
 
+# Tempo mínimo de exibição da tela de carregamento. Com o cache
+# completo (cache-first), o usecase conclui sem nenhum await de rede
+# e a navegação de saída aconteceria no mesmo frame em que a
+# Loading nasce — ela nunca é desenhada e o jogador fica olhando a
+# tela cinza do boot splash (ou a Main congelada) até a Shell abrir.
+const MIN_DISPLAY_SECONDS := 0.8
+
 var _usecase: LoadInitialDataUseCase
 var _navigation: NavigationService
 var _session_store
@@ -41,27 +48,45 @@ func start() -> void:
 	_set_loading(true)
 	_set_progress(0.0)
 	_set_status("Carregando dados...")
+	var started_at_msec := Time.get_ticks_msec()
 
 	var result: LoadingResult = await _usecase.execute(_on_step)
 
-	_set_loading(false)
-
 	if result.success:
+		# Completa o tempo mínimo de tela antes de sair (mantendo o
+		# loading ativo nesse intervalo), para a Loading aparecer
+		# mesmo quando os dados vieram do cache.
 		_set_progress(1.0)
+		await _wait_min_display(started_at_msec)
 		loaded.emit()
 		_navigation.go_to_shell()
+		_set_loading(false)
 		return
 
 	if result.unauthorized:
+		await _wait_min_display(started_at_msec)
 		_end_session()
 		_navigation.go_to(AppRoutes.LOGIN)
+		_set_loading(false)
 		return
 
+	_set_loading(false)
 	_set_error(result.message)
 
 
+func _wait_min_display(started_at_msec: int) -> void:
+	var elapsed_seconds := float(Time.get_ticks_msec() - started_at_msec) / 1000.0
+	var remaining := MIN_DISPLAY_SECONDS - elapsed_seconds
+	if remaining <= 0.0:
+		return
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		return
+	await tree.create_timer(remaining).timeout
+
+
 func retry() -> void:
-	start()
+	await start()
 
 
 func go_to_login() -> void:
