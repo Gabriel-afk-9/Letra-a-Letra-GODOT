@@ -99,7 +99,12 @@ func execute(on_step: Callable = Callable()) -> LoadingResult:
 
 	var friends_result: Dictionary = await _load_friends()
 	if friends_result.has("error"):
-		if first_error.is_empty():
+		# Grupo Amigos é o último e não é essencial para entrar no
+		# jogo: o Social recarrega ao abrir. Falha não-401 (ex. 500
+		# transitório/erro do endpoint) não deve prender o jogador
+		# na Loading em "Tentar novamente" para sempre. 401 mantém
+		# o comportamento de sessão expirada logo abaixo.
+		if bool(friends_result.get("unauthorized", false)) and first_error.is_empty():
 			first_error = friends_result
 	else:
 		completed += 1

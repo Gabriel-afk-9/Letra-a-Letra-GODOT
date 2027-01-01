@@ -73,6 +73,36 @@ func test_single_group_failure_returns_group_error() -> void:
 	assert_false(_store.is_ready())
 
 
+func test_friends_server_error_does_not_block_entry() -> void:
+	_users.scripted_profile_result = {"user": _make_user(), "status_code": 200}
+	_shop.offers_result = {"offers": [], "status_code": 200}
+	_inventory.inventory_result = {"items": [], "status_code": 200}
+	_friends.friends_result = {"error": "INTERNAL_ERROR", "status_code": 500}
+
+	var steps: Array = []
+	var result: LoadingResult = await _usecase.execute(func(completed: int, total: int, _group: String) -> void: steps.append(completed))
+
+	assert_true(result.success)
+	assert_eq(steps, [1, 2, 3])
+	assert_true(_store.is_profile_loaded())
+	assert_true(_store.is_shop_loaded())
+	assert_true(_store.is_inventory_loaded())
+	assert_false(_store.is_friends_loaded())
+
+
+func test_friends_unauthorized_still_blocks() -> void:
+	_users.scripted_profile_result = {"user": _make_user(), "status_code": 200}
+	_shop.offers_result = {"offers": [], "status_code": 200}
+	_inventory.inventory_result = {"items": [], "status_code": 200}
+	_friends.friends_result = {"error": "Unauthorized", "status_code": 401}
+
+	var result: LoadingResult = await _usecase.execute()
+
+	assert_false(result.success)
+	assert_true(result.unauthorized)
+	assert_eq(result.failed_group, "amigos")
+
+
 func test_unauthorized_flags_session_expired() -> void:
 	_users.scripted_profile_result = {"user": null, "status_code": 401, "error": "Unauthorized"}
 
