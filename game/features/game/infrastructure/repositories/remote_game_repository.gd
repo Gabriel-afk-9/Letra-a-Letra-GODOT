@@ -11,6 +11,8 @@ const EVENT_PARTICIPANT_RECONNECTED := "PARTICIPANT_RECONNECTED"
 const EVENT_REMOVED_BECAUSE_INACTIVITY := "REMOVED_BECAUSE_INACTIVITY"
 const EVENT_POWER_DISCARDED := "POWER_DISCARDED"
 const EVENT_ERROR := "ERROR"
+const EVENT_START := "START"
+const EVENT_PREPARATION_EXPIRED := "PREPARATION_EXPIRED"
 
 const EXPIRED_TURN_FALLBACK_SECONDS := 45
 
@@ -32,6 +34,8 @@ var _pending_turn_player_id: String = ""
 var _pending_turn_ends_at: String = ""
 var _pending_internal_events: Array = []
 
+var _started_game_id: String = ""
+
 
 func _init(websocket_client: WebSocketClient, current_user_provider: CurrentUserProvider) -> void:
 	_websocket = websocket_client
@@ -48,7 +52,27 @@ func start(game_id: String) -> void:
 	_leave_started = false
 	SessionStore.set_current_game_id(game_id)
 	_persist_game_id(game_id)
-	_flush_pending_state()
+	if is_match_started():
+		_flush_pending_state()
+
+
+func is_match_started() -> bool:
+	return not _started_game_id.is_empty() and _started_game_id == _game_id
+
+
+func cancel_preparation() -> void:
+	_clear_pending_state()
+	_game_id = ""
+	_started_game_id = ""
+
+
+func _clear_pending_state() -> void:
+	_pending_board = null
+	_pending_words = []
+	_pending_players = []
+	_pending_turn_player_id = ""
+	_pending_turn_ends_at = ""
+	_pending_internal_events = []
 
 func _persist_game_id(game_id: String) -> void:
 	var user := _current_user_provider.current_user()
@@ -270,6 +294,10 @@ func _can_send() -> bool:
 		AppLogger.error("RemoteGameRepository: no active game, cannot send message.")
 		return false
 
+	if not is_match_started():
+		AppLogger.debug("[HANDSHAKE] ação bloqueada: partida ainda não autorizada (%s)." % _game_id)
+		return false
+
 	return true
 
 
@@ -282,6 +310,7 @@ func _clear_game_state() -> void:
 	_pending_turn_ends_at = ""
 	_pending_internal_events = []
 	_game_id = ""
+	_started_game_id = ""
 	SessionStore.clear_current_game_id()
 	_clear_persisted_game_id()
 	_websocket.disconnect_socket()
@@ -305,6 +334,10 @@ func _on_message_received(message: WebSocketMessage) -> void:
 	_handle_internal_events(message)
 
 	match message.event:
+		EVENT_START:
+			_handle_start(message)
+		EVENT_PREPARATION_EXPIRED:
+			_handle_preparation_expired(message)
 		EVENT_GAME_OVER:
 			_handle_game_over(message)
 			_clear_game_state()
@@ -344,7 +377,7 @@ func _handle_turn_update(message: WebSocketMessage) -> void:
 	if current_turn_player_id.is_empty() and turn_ends_at.is_empty():
 		return
 
-	if _game_id.is_empty():
+	if not is_match_started():
 		_pending_turn_player_id = current_turn_player_id
 		_pending_turn_ends_at = turn_ends_at
 		return
@@ -359,7 +392,7 @@ func _handle_state_sync(message: WebSocketMessage) -> void:
 		if raw_board is Array:
 			var board := GameBoardMapper.to_domain(raw_board)
 
-			if _game_id.is_empty():
+			if not is_match_started():
 				_pending_board = board
 			else:
 				board_updated.emit(board)
@@ -374,7 +407,7 @@ func _handle_state_sync(message: WebSocketMessage) -> void:
 				if raw_word is Dictionary:
 					parsed_words.append(GameWordMapper.to_domain(raw_word))
 
-			if _game_id.is_empty():
+			if not is_match_started():
 				_pending_words = parsed_words
 			else:
 				words_updated.emit(parsed_words)
@@ -388,7 +421,7 @@ func _handle_state_sync(message: WebSocketMessage) -> void:
 				if raw_player is Dictionary:
 					parsed_players.append(GamePlayerStateMapper.to_domain(raw_player))
 
-			if _game_id.is_empty():
+			if not is_match_started():
 				_pending_players = parsed_players
 			else:
 				players_updated.emit(parsed_players)
@@ -400,13 +433,58 @@ func _handle_internal_events(message: WebSocketMessage) -> void:
 			continue
 
 		var event_dict: Dictionary = raw_event
-		if _game_id.is_empty():
+		if not is_match_started():
 			_pending_internal_events.append(event_dict)
 			continue
 
 		internal_event_received.emit(
 			GameInternalEventMapper.to_domain(event_dict)
 		)
+
+
+func _handle_start(message: WebSocketMessage) -> void:
+	if _game_id.is_empty():
+		AppLogger.debug("[HANDSHAKE] START recebido sem partida em preparação — ignorando (atrasado?).")
+		return
+
+	var started_id := _message_game_id(message)
+
+	if not started_id.is_empty() and started_id != _game_id:
+		AppLogger.debug("[HANDSHAKE] START da partida %s ignorado: preparação é %s." % [started_id, _game_id])
+		return
+
+	if is_match_started():
+		AppLogger.debug("[HANDSHAKE] START duplicado para %s — ignorando." % _game_id)
+		return
+
+	AppLogger.debug("[HANDSHAKE] START recebido startAt=%s" % str(message.raw.get("startAt", "")))
+	_confirm_start(_game_id)
+
+
+func _handle_preparation_expired(message: WebSocketMessage) -> void:
+	var expired_id := _message_game_id(message)
+	if not _game_id.is_empty() and not expired_id.is_empty() and expired_id != _game_id:
+		AppLogger.debug("[HANDSHAKE] PREPARATION_EXPIRED de outra partida (%s) — ignorando." % expired_id)
+		return
+	if is_match_started():
+		return
+	AppLogger.info("[HANDSHAKE] Preparação expirada pela API — abortando partida %s." % _game_id)
+	connection_lost.emit("preparation_expired")
+	_clear_game_state()
+
+
+func _confirm_start(game_id: String) -> void:
+	_started_game_id = game_id
+	_flush_pending_state()
+	match_started.emit(game_id)
+	AppLogger.info("[HANDSHAKE] START confirmado no jogo — partida %s liberada." % game_id)
+
+
+func _message_game_id(message: WebSocketMessage) -> String:
+	var from_root := str(message.raw.get("gameId", ""))
+	if not from_root.is_empty():
+		return from_root
+	return str(message.data.get("gameId", ""))
 
 
 func _handle_game_over(message: WebSocketMessage) -> void:

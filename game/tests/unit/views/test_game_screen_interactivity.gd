@@ -13,6 +13,8 @@ func before_each() -> void:
 	_usecase._opponent_id = "opp"
 	_vm = GameViewModel.new(_usecase, null)
 	_vm._on_turn_changed("me", "", true)
+	# Partida já autorizada (pós-START) — interações liberadas.
+	_vm._match_started = true
 
 func test_board_visual_state_hides_revealed_cells() -> void:
 	var board := GameBoardMapper.to_domain([[{"revealed": true, "letter": "A", "revealedBy": "me"}]])

@@ -5,6 +5,8 @@ class_name MatchmakingUseCase
 signal searching
 signal search_cancelled
 signal match_found(event: MatchmakingFoundEvent)
+signal match_started(game_id: String)
+signal preparation_failed(game_id: String, reason: String)
 signal error(message: String)
 
 var _repository: MatchmakingRepository
@@ -21,6 +23,10 @@ func _init(repository: MatchmakingRepository, current_user_provider: CurrentUser
 	_repository.search_cancelled.connect(_on_search_cancelled)
 	_repository.match_found.connect(_on_match_found)
 	_repository.error.connect(_on_error)
+	if _repository.has_signal("match_started"):
+		_repository.match_started.connect(_on_match_started)
+	if _repository.has_signal("preparation_failed"):
+		_repository.preparation_failed.connect(_on_preparation_failed)
 
 
 
@@ -30,6 +36,32 @@ func start_search() -> void:
 
 func cancel_search() -> void:
 	_repository.cancel_search()
+
+
+# READY do handshake: chamado pelo viewmodel apenas após a cena da
+# partida estar preparada. Idempotente no repositório.
+func send_ready(game_id: String) -> void:
+	if _repository.has_method("send_ready"):
+		_repository.send_ready(game_id)
+
+
+func pending_game_id() -> String:
+	if _repository.has_method("pending_game_id"):
+		return _repository.pending_game_id()
+	return ""
+
+
+func is_match_started() -> bool:
+	if _repository.has_method("is_match_started"):
+		return _repository.is_match_started()
+	return false
+
+
+# Prazo de preparação (ISO-8601) informado pela API no FOUNDED.
+func preparation_deadline() -> String:
+	if _repository.has_method("preparation_deadline"):
+		return _repository.preparation_deadline()
+	return ""
 
 
 func current_player_nickname() -> String:
@@ -70,3 +102,11 @@ func _on_match_found(event: MatchmakingFoundEvent) -> void:
 
 func _on_error(message: String) -> void:
 	error.emit(message)
+
+
+func _on_match_started(game_id: String) -> void:
+	match_started.emit(game_id)
+
+
+func _on_preparation_failed(game_id: String, reason: String) -> void:
+	preparation_failed.emit(game_id, reason)

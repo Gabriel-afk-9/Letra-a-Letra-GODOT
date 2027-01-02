@@ -52,6 +52,7 @@ signal selected_power_changed(power_id: String)
 signal armed_power_changed(power_id: String, power_type: String, scope: String)
 signal defense_pulse_changed(pulse_ids: Array)
 signal game_ended(is_winner: bool, title: String, subtitle: String)
+signal match_started(game_id: String)
 
 var _usecase: GameUseCase
 var _navigation: NavigationService
@@ -101,6 +102,9 @@ var _cells_claimed_by_opponent: Array[Vector2i] = []
 var _spied_cell := Vector2i(-1, -1)
 var _has_spied := false
 
+var _match_started: bool = false
+var _game_id: String = ""
+
 
 func _init(usecase: GameUseCase, navigation: NavigationService) -> void:
 	_usecase = usecase
@@ -134,12 +138,16 @@ func _init(usecase: GameUseCase, navigation: NavigationService) -> void:
 	_usecase.game_over.connect(_on_game_over)
 	_usecase.connection_lost.connect(_on_connection_lost)
 	_usecase.action_rejected.connect(_on_action_rejected)
+	if _usecase.has_signal("match_started"):
+		_usecase.match_started.connect(_on_match_started)
 
 
 
 func start(game_id: String, opponent_id: String, my_avatar: String = "", opponent_avatar: String = "") -> void:
 	_is_game_over = false
 	_opponent_id = opponent_id
+	_game_id = game_id
+	_match_started = false
 	_my_avatar_path = ""
 	_opponent_avatar_path = ""
 	_block_click_history.clear()
@@ -147,11 +155,38 @@ func start(game_id: String, opponent_id: String, my_avatar: String = "", opponen
 	_pending_block_pos = Vector2i(-1, -1)
 	_set_loading(true)
 	_usecase.start(game_id, opponent_id, my_avatar, opponent_avatar)
+	if _usecase.has_method("is_match_started"):
+		_match_started = _usecase.is_match_started()
 	_set_loading(false)
+
+
+func is_match_started() -> bool:
+	return _match_started
+
+
+func cancel_preparation() -> void:
+	if _usecase.has_method("cancel_preparation"):
+		_usecase.cancel_preparation()
+	_match_started = false
+	_game_id = ""
+
+
+func _on_match_started(game_id: String) -> void:
+	if _match_started:
+		return
+	if not game_id.is_empty() and not _game_id.is_empty() and game_id != _game_id:
+		AppLogger.debug("[HANDSHAKE] START ignorado no viewmodel: %s != %s." % [game_id, _game_id])
+		return
+	_match_started = true
+	_set_loading(false)
+	match_started.emit(game_id)
 
 
 func on_cell_clicked(x: int, y: int) -> void:
 	if _is_game_over:
+		return
+
+	if not _match_started:
 		return
 
 	if _is_action_locked:
@@ -187,6 +222,9 @@ func on_cell_clicked(x: int, y: int) -> void:
 
 
 func select_power(power_id: String, power_type: String) -> void:
+	if not _match_started:
+		return
+
 	if not _is_my_turn:
 		return
 
@@ -209,6 +247,9 @@ func select_power(power_id: String, power_type: String) -> void:
 
 
 func on_power_clicked(power_id: String) -> void:
+	if not _match_started:
+		return
+
 	var power: GamePower = null
 	for p in _my_inventory:
 		if p is GamePower and p.id == power_id:
@@ -239,6 +280,9 @@ func on_power_clicked(power_id: String) -> void:
 
 
 func confirm_armed_global_power() -> void:
+	if not _match_started:
+		return
+
 	if _armed_power_id.is_empty():
 		return
 
@@ -269,6 +313,9 @@ func clear_selected_power() -> void:
 
 
 func discard_power(power_id: String) -> void:
+	if not _match_started:
+		return
+
 	if _is_frozen:
 		for p in _my_inventory:
 			if p is GamePower and p.id == power_id and GamePowerCatalog.get_counters_for_debuff("PLAYER_FROZEN").has(p.type):
@@ -301,6 +348,8 @@ func _count_my_powers() -> int:
 
 func leave_game() -> void:
 	_usecase.leave_game()
+	_match_started = false
+	_game_id = ""
 
 
 func go_to_home() -> void:
@@ -672,6 +721,8 @@ func texture_for_cosmetic(asset_path: String, category: String) -> Texture2D:
 func start_with_cosmetics(game_id: String, opponent_id: String, my_cosmetics: Dictionary, opponent_cosmetics: Dictionary) -> void:
 	_is_game_over = false
 	_opponent_id = opponent_id
+	_game_id = game_id
+	_match_started = false
 	_my_avatar_path = ""
 	_opponent_avatar_path = ""
 	_my_frame_path = ""
@@ -690,6 +741,8 @@ func start_with_cosmetics(game_id: String, opponent_id: String, my_cosmetics: Di
 		_usecase.start_with_cosmetics(game_id, opponent_id, my_cosmetics, opponent_cosmetics)
 	else:
 		_usecase.start(game_id, opponent_id, str(my_cosmetics.get("AVATAR", "")), str(opponent_cosmetics.get("AVATAR", "")))
+	if _usecase.has_method("is_match_started"):
+		_match_started = _usecase.is_match_started()
 	_set_loading(false)
 
 

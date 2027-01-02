@@ -13,6 +13,9 @@ func before_each() -> void:
 	_usecase._opponent_id = "opp"
 	_vm = GameViewModel.new(_usecase, null)
 	_vm._on_turn_changed("me", "", true)
+	# Estes testes exercitam uma partida já autorizada (pós-START):
+	# sem isso as interações ficam bloqueadas pela preparação.
+	_vm._match_started = true
 
 func test_lock_on_cell_click_and_second_noop() -> void:
 	watch_signals(_vm)

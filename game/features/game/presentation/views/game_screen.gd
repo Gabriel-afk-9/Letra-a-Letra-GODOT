@@ -51,6 +51,9 @@ var _my_inventory_cache: Array = []
 var _cached_opponent_inventory: Array = []
 var _navigation_started: bool = false
 
+var _prep_overlay: Control = null
+var _preparation_aborted: bool = false
+
 func _ready() -> void:
 	if is_instance_valid(_footer_config_button) and not _footer_config_button.pressed.is_connected(_on_config_pressed):
 		_footer_config_button.pressed.connect(_on_config_pressed)
@@ -130,6 +133,8 @@ func setup(view_model: GameViewModel, game_id: String, opponent_id: String, me_n
 		_view_model.start_with_cosmetics(game_id, opponent_id, _merged_profile(my_cosmetics, my_avatar), _merged_profile(opponent_cosmetics, opponent_avatar))
 	else:
 		_view_model.start(game_id, opponent_id, my_avatar, opponent_avatar)
+	if not (_view_model != null and _view_model.is_match_started()):
+		_show_preparation_overlay()
 
 
 func _merged_profile(profile: Dictionary, avatar_path: String) -> Dictionary:
@@ -211,6 +216,8 @@ func _connect_view_model() -> void:
 	_view_model.trap_event_feedback.connect(_on_trap_event_feedback)
 	_view_model.trap_animation_requested.connect(_on_trap_animation_requested)
 	_view_model.selected_power_changed.connect(_on_selected_power_changed)
+	if _view_model.has_signal("match_started"):
+		_view_model.match_started.connect(_on_match_started)
 
 func _build_board_buttons() -> void:
 	_cell_buttons = board_view.get_all_cells()
@@ -581,8 +588,61 @@ func _notification(what: int) -> void:
 		get_tree().quit()
 
 func _exit_tree() -> void:
-	if is_instance_valid(_view_model) and not _navigation_started:
-		_view_model.leave_game()
+	if not is_instance_valid(_view_model) or _navigation_started:
+		return
+	if _preparation_aborted or not _view_model.is_match_started():
+		_view_model.cancel_preparation()
+		return
+	_view_model.leave_game()
+
+
+func _on_match_started(_game_id: String = "") -> void:
+	_hide_preparation_overlay()
+
+
+func _show_preparation_overlay() -> void:
+	if _prep_overlay != null and is_instance_valid(_prep_overlay):
+		return
+	var overlay := PanelContainer.new()
+	overlay.name = "PreparationOverlay"
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.z_index = 100
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.05, 0.05, 0.08, 0.92)
+	overlay.add_theme_stylebox_override("panel", style)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 12)
+	center.add_child(vbox)
+	var title := Label.new()
+	title.text = "Preparando partida..."
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var hint := Label.new()
+	hint.text = "Aguardando o adversário ficar pronto."
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(title)
+	vbox.add_child(hint)
+	add_child(overlay)
+	_prep_overlay = overlay
+
+
+func _hide_preparation_overlay() -> void:
+	if _prep_overlay != null and is_instance_valid(_prep_overlay):
+		_prep_overlay.queue_free()
+	_prep_overlay = null
+
+
+func abort_preparation() -> void:
+	_preparation_aborted = true
+	if is_instance_valid(_view_model):
+		_view_model.cancel_preparation()
+
+
+func is_prepared() -> bool:
+	return _cell_buttons.size() == BOARD_SIZE * BOARD_SIZE and is_instance_valid(board_view)
 
 func _on_config_pressed() -> void:
 	if is_instance_valid(_pause_popup):
