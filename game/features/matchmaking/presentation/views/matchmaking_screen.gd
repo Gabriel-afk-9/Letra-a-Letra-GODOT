@@ -183,10 +183,30 @@ func _prepare_game_scene(event: MatchmakingFoundEvent) -> void:
 	# processar input enquanto a preparação não é autorizada.
 	game.hide()
 	game.set_process_input(false)
+
+	# Captura o sinal ready ANTES do add_child: como a raiz já está dentro
+	# da árvore, o add_child dispara o _ready da cena de forma síncrona e
+	# aguardar o sinal DEPOIS disso esperaria para sempre por um evento já
+	# emitido (o READY nunca sairia e o jogador travaria aqui).
+	var ready_captured: Array[bool] = [game.is_node_ready()]
+	if not ready_captured[0]:
+		game.ready.connect(func() -> void: ready_captured[0] = true, CONNECT_ONE_SHOT)
 	get_tree().root.add_child(game)
 
 	# Aguarda o _ready da cena (tabuleiro 10×10, HUD, conexões) concluir.
-	await game.ready
+	# O laço é limitado: se o _ready nunca completar dentro do prazo, a
+	# preparação falha pelo watchdog do viewmodel em vez de travar.
+	var ready_wait_frames := 0
+	while not ready_captured[0] and ready_wait_frames < 180:
+		await get_tree().process_frame
+		ready_wait_frames += 1
+		if not is_instance_valid(game) or _prebuilt_game != game:
+			return
+		if _preparing_game_id != event.game_id:
+			return
+	if not ready_captured[0]:
+		_view_model.notify_scene_failed("scene_ready_timeout")
+		return
 
 	if not is_instance_valid(game) or _prebuilt_game != game:
 		return

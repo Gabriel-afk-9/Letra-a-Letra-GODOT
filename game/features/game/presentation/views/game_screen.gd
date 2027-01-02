@@ -222,7 +222,13 @@ func _connect_view_model() -> void:
 func _build_board_buttons() -> void:
 	_cell_buttons = board_view.get_all_cells()
 	if _cell_buttons.is_empty():
-		await board_view.ready
+		var board_ready: Array[bool] = [board_view.is_node_ready()]
+		if not board_ready[0]:
+			board_view.ready.connect(func() -> void: board_ready[0] = true, CONNECT_ONE_SHOT)
+		var wait_frames := 0
+		while not board_ready[0] and wait_frames < 180:
+			await get_tree().process_frame
+			wait_frames += 1
 		_cell_buttons = board_view.get_all_cells()
 	for cell_position in _cell_buttons:
 		var cv: CellView = _cell_buttons[cell_position] as CellView
