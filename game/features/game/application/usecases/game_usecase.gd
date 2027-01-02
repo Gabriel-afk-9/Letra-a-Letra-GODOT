@@ -28,6 +28,7 @@ signal spy_position_changed(pos: Vector2i, active: bool)
 signal game_over(is_winner: bool, reason: String)
 signal connection_lost(message: String)
 signal action_rejected(error_code: String, cell_x: int, cell_y: int)
+signal match_started(game_id: String)
 
 var _repository: GameRepository
 var _current_user_provider: CurrentUserProvider
@@ -71,6 +72,8 @@ func _init(repository: GameRepository, current_user_provider: CurrentUserProvide
 	_repository.removed_for_inactivity.connect(_on_removed_for_inactivity)
 	_repository.connection_lost.connect(_on_connection_lost)
 	_repository.error.connect(_on_error)
+	if _repository.has_signal("match_started"):
+		_repository.match_started.connect(_on_match_started)
 
 
 
@@ -151,6 +154,17 @@ func leave_game() -> void:
 	_repository.leave_game()
 
 
+func cancel_preparation() -> void:
+	if _repository.has_method("cancel_preparation"):
+		_repository.cancel_preparation()
+
+
+func is_match_started() -> bool:
+	if _repository.has_method("is_match_started"):
+		return _repository.is_match_started()
+	return false
+
+
 func get_my_id() -> String:
 	var user := _current_user_provider.current_user()
 	return user.id if user != null else ""
@@ -166,6 +180,10 @@ func classify_player(player_id: String) -> String:
 
 	return ""
 
+
+
+func _on_match_started(game_id: String) -> void:
+	match_started.emit(game_id)
 
 
 func _on_board_updated(board: GameBoard) -> void:

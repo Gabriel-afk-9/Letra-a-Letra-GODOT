@@ -1,6 +1,9 @@
 extends GameRepository
 class_name FakeGameRepository
 
+var match_started_flag: bool = false
+var preparation_cancelled: bool = false
+
 var start_game_id: String = ""
 var last_reveal: Vector2i = Vector2i(-1, -1)
 var last_power_on_cell: Dictionary = {}
@@ -12,6 +15,20 @@ var leave_called: bool = false
 # stubs sincrônicos herdados
 func start(game_id: String) -> void:
 	start_game_id = game_id
+
+
+func is_match_started() -> bool:
+	return match_started_flag
+
+
+func cancel_preparation() -> void:
+	preparation_cancelled = true
+	match_started_flag = false
+
+
+func emit_match_started(game_id: String) -> void:
+	match_started_flag = true
+	match_started.emit(game_id)
 
 func reveal_cell(x: int, y: int) -> void:
 	last_reveal = Vector2i(x, y)
