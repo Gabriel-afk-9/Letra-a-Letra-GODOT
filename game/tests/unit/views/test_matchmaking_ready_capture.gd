@@ -19,6 +19,19 @@ func test_board_ready_is_captured_before_await() -> void:
 	assert_true(text.contains("board_view.ready.connect"), "deve conectar ready do BoardView antes de aguardar")
 	assert_false(text.contains("await board_view.ready"), "await board_view.ready pós-ready trava para sempre")
 
+# Regressão 2 (confirmada no aparelho): present_prebuilt desparenta a
+# cena da raiz (remove_child), o que dispara o _exit_tree da GameScreen.
+# Antes do START ser processado pelo repositório do jogo, esse _exit_tree
+# cancelava a preparação e limpava o gameId — o START em trânsito era
+# então ignorado ("sem partida em preparação") e o overlay de preparação
+# nunca saía da tela.
+func test_exit_tree_is_suppressed_while_presenting_prebuilt() -> void:
+	var text := FileAccess.get_file_as_string("res://features/game/presentation/views/game_screen.gd")
+	assert_true(text.contains("func mark_presenting_prebuilt()"), "GameScreen deve marcar a apresentação")
+	assert_true(text.contains("if _presenting_prebuilt:"), "_exit_tree deve ignorar a troca temporária")
+	var nav := FileAccess.get_file_as_string("res://core/presentation/navigation/navigation_service.gd")
+	assert_true(nav.contains("mark_presenting_prebuilt"), "NavigationService deve marcar antes de remove_child")
+
 # Prova viva do mecanismo: nó adicionado à raiz já dentro da árvore roda
 # _ready sincronamente; connect antes do add_child captura o sinal,
 # await depois nunca retorna.

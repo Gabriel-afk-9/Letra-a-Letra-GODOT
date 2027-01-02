@@ -53,6 +53,7 @@ var _navigation_started: bool = false
 
 var _prep_overlay: Control = null
 var _preparation_aborted: bool = false
+var _presenting_prebuilt: bool = false
 
 func _ready() -> void:
 	if is_instance_valid(_footer_config_button) and not _footer_config_button.pressed.is_connected(_on_config_pressed):
@@ -593,7 +594,17 @@ func _notification(what: int) -> void:
 			_view_model.leave_game()
 		get_tree().quit()
 
+func _enter_tree() -> void:
+	_presenting_prebuilt = false
+
+
+func mark_presenting_prebuilt() -> void:
+	_presenting_prebuilt = true
+
+
 func _exit_tree() -> void:
+	if _presenting_prebuilt:
+		return
 	if not is_instance_valid(_view_model) or _navigation_started:
 		return
 	if _preparation_aborted or not _view_model.is_match_started():

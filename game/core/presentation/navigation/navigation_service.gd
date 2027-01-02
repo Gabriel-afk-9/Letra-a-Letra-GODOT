@@ -35,6 +35,10 @@ func present_prebuilt(scene_node: Node) -> void:
 		return
 	# A cena preparada é filha da raiz (fora da cena atual) para sobreviver
 	# ao change_scene; desparenta antes da troca para não ser liberada junto.
+	# O desparentamento dispara o _exit_tree do nó: a cena marca a
+	# apresentação para esse _exit_tree temporário não cancelar a partida.
+	if scene_node.has_method("mark_presenting_prebuilt"):
+		scene_node.call("mark_presenting_prebuilt")
 	if scene_node.get_parent() == tree.root:
 		tree.root.remove_child(scene_node)
 	tree.change_scene_to_node(scene_node)
