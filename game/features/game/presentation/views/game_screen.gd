@@ -53,6 +53,7 @@ var _navigation_started: bool = false
 
 var _prep_overlay: Control = null
 var _preparation_aborted: bool = false
+var _presenting_prebuilt: bool = false
 
 func _ready() -> void:
 	if is_instance_valid(_footer_config_button) and not _footer_config_button.pressed.is_connected(_on_config_pressed):
@@ -222,7 +223,13 @@ func _connect_view_model() -> void:
 func _build_board_buttons() -> void:
 	_cell_buttons = board_view.get_all_cells()
 	if _cell_buttons.is_empty():
-		await board_view.ready
+		var board_ready: Array[bool] = [board_view.is_node_ready()]
+		if not board_ready[0]:
+			board_view.ready.connect(func() -> void: board_ready[0] = true, CONNECT_ONE_SHOT)
+		var wait_frames := 0
+		while not board_ready[0] and wait_frames < 180:
+			await get_tree().process_frame
+			wait_frames += 1
 		_cell_buttons = board_view.get_all_cells()
 	for cell_position in _cell_buttons:
 		var cv: CellView = _cell_buttons[cell_position] as CellView
@@ -587,7 +594,17 @@ func _notification(what: int) -> void:
 			_view_model.leave_game()
 		get_tree().quit()
 
+func _enter_tree() -> void:
+	_presenting_prebuilt = false
+
+
+func mark_presenting_prebuilt() -> void:
+	_presenting_prebuilt = true
+
+
 func _exit_tree() -> void:
+	if _presenting_prebuilt:
+		return
 	if not is_instance_valid(_view_model) or _navigation_started:
 		return
 	if _preparation_aborted or not _view_model.is_match_started():
